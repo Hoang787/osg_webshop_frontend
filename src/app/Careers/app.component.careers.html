@@ -1,0 +1,149 @@
+
+
+<app-header></app-header>
+
+<div class="container career">
+
+
+<!-- Start feature-cat Area -->
+<section class="feature-cat-area pt-100" id="category">
+
+    <div class="row d-flex justify-content-center">
+      <div class="menu-content pb-60 col-lg-10">
+
+        <div class="title text-center">
+          <h1 class="mb-10">Job Offers</h1>
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <div class="categories">
+      <div class="">
+        <div class="single-fcat">
+          <a href="category.html">
+            <img src="assets/img/accounting.png" alt="">
+          </a>
+          <p>Accounting</p>
+        </div>
+      </div>
+      <div class="">
+        <div class="single-fcat">
+          <a href="category.html">
+            <img src="assets/img/development.png" alt="">
+          </a>
+          <p>Development</p>
+        </div>
+      </div>
+      <div class="">
+        <div class="single-fcat">
+          <a href="category.html">
+            <img src="assets/img/technology.png" alt="">
+          </a>
+          <p>Technology</p>
+        </div>
+      </div>
+      <div class="">
+        <div class="single-fcat">
+          <a href="category.html">
+            <img src="assets/img/sales.png" alt="">
+          </a>
+          <p>Sales</p>
+        </div>
+      </div>
+      <div class="">
+        <div class="single-fcat">
+          <a href="category.html">
+            <img src="assets/img/marketing.png" alt="">
+          </a>
+          <p>Marketing</p>
+        </div>
+      </div>
+
+    </div>
+
+</section>
+<!-- End feature-cat Area -->
+
+<!-- Start post Area -->
+<section class="post-area section-gap" *ngIf="career?.offers?.length > 0">
+
+    <div class="row justify-content-center d-flex">
+      <div class="col-lg-8 post-list">
+
+        <div class="single-post d-flex flex-row" *ngFor="let offer of career.offers">
+          <div class="thumb">
+
+          </div>
+          <div class="details">
+            <div class="title d-flex flex-row justify-content-between">
+              <div class="titles">
+                <a href="/offer"><h4>{{offer.title}}</h4></a>
+
+              </div>
+
+            </div>
+            <p>
+              {{offer.description}}
+            </p>
+
+            <p class="address"><span class="lnr lnr-map"><i class="pi pi-map-marker" style="color: green"></i></span>{{offer.city}}</p>
+          </div>
+
+          <ul class="btns">
+            <li><a (click)="toggleValue(offer.id)">Apply</a></li>
+          </ul>
+
+        </div>
+
+        <p-paginator (onPageChange)="onPageChange($event)" [rows]="rows" [totalRecords]="totalRecords" />
+      </div>
+
+
+      <div class="col-lg-4 sidebar">
+        <div class="single-slidebar">
+          <h4>Jobs By Location</h4>
+          <ul class="cat-list">
+            <li><a class="justify-content-between d-flex" href="category.html"><p>OSG GmbH</p><span>37</span></a></li>
+            <li><a class="justify-content-between d-flex" href="category.html"><p>WEXO GmbH</p><span>57</span></a></li>
+            <li><a class="justify-content-between d-flex" href="category.html"><p>OSG EX-CELL-O GmbH</p><span>33</span></a></li>
+            <li><a class="justify-content-between d-flex" href="category.html"><p>BASS GmbH</p><span>36</span></a></li>
+          </ul>
+        </div>
+
+
+
+
+        <div class="single-slidebar">
+          <h4>Carrer Advice Blog</h4>
+          <div class="active-relatedjob-carusel">
+
+            <div class="single-rated">
+
+              <a href="single.html"><h4>Creative Art Designer</h4></a>
+              <h6>Premium Labels Limited</h6>
+              <p>
+                Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod temporinc ididunt ut dolore magna aliqua.
+              </p>
+              <h5>Job Nature: Full time</h5>
+              <p class="address"><span class="lnr lnr-map"></span> 56/8, Panthapath Dhanmondi Dhaka</p>
+              <p class="address"><span class="lnr lnr-database"></span> 15k - 25k</p>
+
+            </div>
+
+          </div>
+        </div>
+
+
+      </div>
+    </div>
+
+</section>
+<!-- End post Area -->
+
+</div>
+
+
+<app-footer></app-footer>

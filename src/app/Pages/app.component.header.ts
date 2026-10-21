@@ -1,8 +1,8 @@
 
-import {Component, EventEmitter, OnInit, Output, ViewChild} from '@angular/core';
+import {Component, effect, EventEmitter, OnInit, Output, ViewChild} from '@angular/core';
 import {Router, RouterLink, RouterLinkActive} from '@angular/router';
 import {CommonModule} from '@angular/common';
-import {FormBuilder, FormGroup, FormsModule, ReactiveFormsModule} from '@angular/forms';
+import {FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators} from '@angular/forms';
 import {Select} from 'primeng/select';
 import {Dialog} from 'primeng/dialog';
 import {TieredMenu, TieredMenuModule} from 'primeng/tieredmenu';
@@ -20,562 +20,667 @@ import { MegaMenuModule } from 'primeng/megamenu';
 import { RippleModule } from 'primeng/ripple';
 import {Drawer, DrawerModule} from 'primeng/drawer';
 import {Divider} from 'primeng/divider';
-import {Splitter} from 'primeng/splitter';
 import {Menu} from 'primeng/menu';
+import {UserService} from '../Services/UserService';
+import {UserToken} from '../Class/UserToken';
+import {SessionAuthService} from '../Services/SessionAuthService';
+import {environment} from "../Environments/environment";
+import {CartService} from "../Services/CartService";
 
 
 
 @Component({
-  imports: [CommonModule, RouterLink, ReactiveFormsModule, Select, FormsModule, Dialog, AutoComplete, Popover, AvatarModule, ButtonModule, MegaMenuModule, DrawerModule, RippleModule, Divider, TieredMenuModule, Menu],
-  selector: 'app-header',
-  standalone: true,
-  styleUrl: './app.component.header.css',
-  templateUrl: './app.component.header.html'
+    imports: [CommonModule, RouterLink, ReactiveFormsModule, Select, FormsModule, Dialog, AutoComplete, Popover, AvatarModule, ButtonModule, MegaMenuModule, DrawerModule, RippleModule, Divider, TieredMenuModule, Menu],
+    selector: 'app-header',
+    standalone: true,
+    styleUrl: './app.component.header.css',
+    templateUrl: './app.component.header.html'
 })
 export class HeaderComponent implements OnInit {
 
-  @Output()
-  toShowDialog = new EventEmitter<any>();
+    @Output()
+    toShowDialog = new EventEmitter<any>();
 
-  @ViewChild('pop') pop!: Popover;
-  @ViewChild('drawerRef') drawerRef!: Drawer;
+    @ViewChild('pop') pop!: Popover;
+    @ViewChild('drawerRef') drawerRef!: Drawer;
 
-  visibleDialog: boolean = false;
-  visible:  boolean = false;
-  visibleDrawer: boolean = false;
-  selectedProduct: any;
-  suggestionsProduct: any[] = [];
-  menu: any[] | undefined;
-  menuSecond!: any[];
+    mediaUrl = environment.mediaUrl;
+    visibleDialog: boolean = false;
+    visible:  boolean = false;
+    visibleDrawer: boolean = false;
+    selectedProduct: any;
+    suggestionsProduct: any[] = [];
+    menu: any[] | undefined;
+    menuSecond!: any[];
 
-  countries: any[] | undefined;
-  selectedCountry: any = {
-    name: 'Belgium', code: 'be'
-  }
+    countries: any[] | undefined;
+    selectedCountry: any = {
+        name: 'Belgium', code: 'be'
+    }
 
-  menuOptionsMobile: MenuItem[] | undefined;
-  menuLanguages: MenuItem[] | undefined;
+    menuOptionsMobile: MenuItem[] | undefined;
+    menuLanguages: MenuItem[] | undefined;
 
-  showDialog() {
-    this.visibleDialog = true;
-    this.toShowDialog.emit(this.visibleDialog);
-  }
+    user!: any;
+    credential: UserToken = new UserToken();
+    loginForm!: FormGroup;
+    loginError: any;
+    isAuthenticated: boolean = false;
 
+    totalItems?: number;
 
-  constructor(private translateService: TranslateService, private productServices: ProductService, private router: Router,
-              private productVisitedService: ProductVisitedService) {
+    constructor(private translateService: TranslateService, private productServices: ProductService, private router: Router, private formBuilder: FormBuilder,
+                private productVisitedService: ProductVisitedService, private userService: UserService, private authService: SessionAuthService, private cartService: CartService) {
 
-  }
+        effect(() => {
+            this.totalItems = this.cartService.totalsItems();
+            console.log('effect called for CountSignal ', this.totalItems);
+        });
 
-  ngOnInit(): void {
+    }
 
-    this.countries = [
-      {name: 'Belgium', code: 'be'},
-      {name: 'French', code: 'fr'},
-      {name: 'Germany', code: 'de'},
-      {name: 'Netherlands', code: 'nl'},
-      {name: 'United Kingdom', code: 'gb'},
-      {name: 'Italy', code: 'it'},
-      {name: 'Portugal', code: 'pt'},
-      {name: 'Spain', code: 'es'},
-      {name: 'Switzerland', code: 'ch'},
-      {name: 'Denmark', code: 'dk'},
-      {name: 'Austria', code: 'at'},
-      {name: 'Romania', code: 'ro'},
-      {name: 'Irland', code: 'ie'},
-      {name: 'Sweden', code: 'se'},
-      {name: 'Turkey', code: 'tr'},
-      {name: 'South Africa', code: 'za'}
-    ];
+    ngOnInit(): void {
 
-    this.menu = [
-      {
-        label: 'Products',
-        routerLink: '/product',
-        items: [
-          {
-            label: 'Taps',
-            routerLink: 'product/taps'
-          },
-          {
-            label: 'Drills',
-            routerLink: 'product/drills'
-          },
-          {
-            label: 'EndMills',
-            routerLink: 'product/endmills'
-          },
-          {
-            label: 'Reamers',
-            routerLink: 'product/reamers'
-          },
-          {
-            label: 'Indexables',
-            routerLink: 'product/indexables'
-          },
-          {
-            label: 'Gauges',
-            routerLink: 'product/gauges'
-          },
-          {
-            label: 'Dies',
-            routerLink: ''
-          },
-          {
-            label: 'News',
-            routerLink: '/news'
-          }
-        ]
-      },
-      {
-        label: 'Industries',
-        routerLink: '/industry',
-        items: [
-          {
-            label: 'Automotive',
-            routerLink: 'automotive'
-          },
-          {
-            label: 'Die and Mold',
-            routerLink: 'dieAndMold'
-          },
-          {
-            label: 'Aerospace',
-            routerLink: 'aerospace'
-          },
-          {
-            label: 'Energy',
-            routerLink: 'energy'
-          },
-          {
-            label: 'Medical',
-            routerLink: 'medical'
-          },
-          {
-            label: 'Heavy Industry',
-            routerLink: 'heavyIndustry'
-          }
-        ]
-      },
-      {
-        label: 'Catalogs',
-        routerLink: '/catalogs',
-        items: [
-          {
-            label: 'Taps',
-            routerLink: '/taps'
-          },
-          {
-            label: 'Drills',
-            routerLink: '/drills'
-          },
-          {
-            label: 'EndMills',
-            routerLink: '/mills'
-          }
-          , {
-            label: 'Threads',
-            routerLink: '/threads'
-          },
-          {
-            label: 'Indexables',
-            routerLink: '/indexables'
-          },
-          {
-            label: 'Reamers',
-            routerLink: '/reamers'
-          },
-          {
-            label: 'Gauges',
-            routerLink: '/gauges'
-          },
-          {
-            label: 'Rolling dies',
-            routerLink: 'dies'
-          },
-          {
-            label: 'Industrial Solutions',
-            routerLink: '/industrialSolutions'
-          }
-        ]
-      },
-      {
-        label: 'About OSG',
-        routerLink: '/aboutOSG',
-        items: [
-          {
-            label: 'Company Outline',
-            routerLink: '/history'
-          },
-          {
-            label: 'OSG Europe',
-            routerLink: '/factory'
-          },
-          {
-            label: 'Investors',
-            routerLink: '/investors'
-          },
-          {
-            label: 'Procurement Activities',
-            routerLink: '/activities'
-          },
-          {
-            label: 'Careers',
-            routerLink: '/careers'
-          }
-        ]
-      },
-      {
-        label: 'Group Members',
-        routerLink: '/members',
-        items: [
-          {
-            label: 'BASS GMBH',
-            routerLink: 'bass'
-          },
-          {
-            label: 'BRUNSWICK TOOLING',
-            routerLink: '/brunswick'
-          },
-          {
-            label: 'NEXAM Aircraft',
-            routerLink: '/nexam'
-          },
-          {
-            label: 'FIUDI',
-            routerLink: '/fiudi'
-          },
-          {
-            label: 'OSG EX-CELL-O',
-            routerLink: '/excello'
-          },
-          {
-            label: 'Vischer & Bolli AG',
-            routerLink: '/vischer'
-          },
-          {
-            label: 'SOMTA Tools',
-            routerLink: '/somta'
-          },
-          {
-            label: 'WEXO TOOLS',
-            routerLink: '/wexo'
-          }
-        ]
-      }
+        this.countries = [
+            {name: 'Belgium', code: 'be'},
+            {name: 'French', code: 'fr'},
+            {name: 'Germany', code: 'de'},
+            {name: 'Netherlands', code: 'nl'},
+            {name: 'United Kingdom', code: 'gb'},
+            {name: 'Italy', code: 'it'},
+            {name: 'Portugal', code: 'pt'},
+            {name: 'Spain', code: 'es'},
+            {name: 'Switzerland', code: 'ch'},
+            {name: 'Denmark', code: 'dk'},
+            {name: 'Austria', code: 'at'},
+            {name: 'Romania', code: 'ro'},
+            {name: 'Irland', code: 'ie'},
+            {name: 'Sweden', code: 'se'},
+            {name: 'Turkey', code: 'tr'},
+            {name: 'South Africa', code: 'za'}
+        ];
 
-    ];
-
-
-      this.menuSecond = [
-        {
-          label: 'Products',
-          routerLink: '/product',
-              column1 : [
-                {
-                  label: 'Taps',
-                  routerLink: 'product/taps'
-                },
-                {
-                  label: 'Drills',
-                  routerLink: 'product/drills'
-                },
-                {
-                  label: 'EndMills',
-                  routerLink: 'product/endmills'
-                },
-              ],
-              column2: [
-                {
-                  label: 'Reamers',
-                  routerLink: 'product/reamers'
-                },
-                {
-                  label: 'Indexables',
-                  routerLink: 'product/indexables'
-                },
-                {
-                  label: 'Gauges',
-                  routerLink: 'product/gauges'
-                },
-              ],
-              column3: [
-                {
-                  label: 'Dies',
-                  routerLink: ''
-                },
-                {
-                  label: 'News',
-                  routerLink: '/news'
-                }
-              ]
-        },
-        {
-          label: "Catalogs",
-          routerLink: '/catalogs',
-          column1 : [
+        this.menu = [
             {
-              label: 'Taps',
-              routerLink: '/taps'
+                label: 'Products',
+                routerLink: '/product',
+                items: [
+                    {
+                        label: 'Taps',
+                        routerLink: 'product/taps'
+                    },
+                    {
+                        label: 'Drills',
+                        routerLink: 'product/drills'
+                    },
+                    {
+                        label: 'EndMills',
+                        routerLink: 'product/endmills'
+                    },
+                    {
+                        label: 'Reamers',
+                        routerLink: 'product/reamers'
+                    },
+                    {
+                        label: 'Indexables',
+                        routerLink: 'product/indexables'
+                    },
+                    {
+                        label: 'Gauges',
+                        routerLink: 'product/gauges'
+                    },
+                    {
+                        label: 'Regrinding',
+                        routerLink: '/regrinding'
+                    },
+                    {
+                        label: 'Cold Forming',
+                        routerLink: '/dies'
+                    }
+                ]
             },
             {
-              label: 'Drills',
-              routerLink: '/drills'
+                label: 'Catalogs',
+                routerLink: '/catalogs',
+                items: [
+                    {
+                        label: 'Taps',
+                        routerLink: '/taps'
+                    },
+                    {
+                        label: 'Drills',
+                        routerLink: '/drills'
+                    },
+                    {
+                        label: 'EndMills',
+                        routerLink: '/mills'
+                    }
+                    , {
+                        label: 'Threads',
+                        routerLink: '/threads'
+                    },
+                    {
+                        label: 'Indexables',
+                        routerLink: '/indexables'
+                    },
+                    {
+                        label: 'Reamers',
+                        routerLink: '/reamers'
+                    },
+                    {
+                        label: 'Gauges',
+                        routerLink: '/gauges'
+                    },
+                    {
+                        label: 'Cold Forming',
+                        routerLink: 'dies'
+                    },
+                    {
+                        label: 'Industrial Solutions',
+                        routerLink: '/industrialSolutions'
+                    }
+                ]
             },
             {
-              label: 'EndMills',
-              routerLink: '/mills'
+                label: 'Industries',
+                routerLink: '/industry',
+                items: [
+                    {
+                        label: 'Automotive',
+                        routerLink: 'automotive'
+                    },
+                    {
+                        label: 'Die and Mold',
+                        routerLink: 'dieAndMold'
+                    },
+                    {
+                        label: 'Aerospace',
+                        routerLink: 'aerospace'
+                    },
+                    {
+                        label: 'Energy',
+                        routerLink: 'energy'
+                    },
+                    {
+                        label: 'Medical',
+                        routerLink: 'medical'
+                    },
+                    {
+                        label: 'Heavy Industry',
+                        routerLink: 'heavyIndustry'
+                    }
+                ]
+            },
+            {
+                label: 'About OSG',
+                routerLink: '/aboutOSG',
+                items: [
+                    {
+                        label: 'Company Outline',
+                        routerLink: '/history'
+                    },
+                    {
+                        label: 'OSG Europe',
+                        routerLink: '/factory'
+                    },
+                    {
+                        label: 'Investors',
+                        routerLink: '/investors'
+                    },
+                    {
+                        label: 'Procurement Activities',
+                        routerLink: '/activities'
+                    },
+                    {
+                        label: 'Careers',
+                        routerLink: '/careers'
+                    }
+                ]
+            },
+            {
+                label: 'Group Members',
+                routerLink: '/members',
+                items: [
+                    {
+                        label: 'BASS GMBH',
+                        routerLink: 'bass'
+                    },
+                    {
+                        label: 'BRUNSWICK TOOLING',
+                        routerLink: '/brunswick'
+                    },
+                    {
+                        label: 'NEXAM Aircraft',
+                        routerLink: '/nexam'
+                    },
+                    {
+                        label: 'FIUDI',
+                        routerLink: '/fiudi'
+                    },
+                    {
+                        label: 'OSG EX-CELL-O',
+                        routerLink: '/excello'
+                    },
+                    {
+                        label: 'Vischer & Bolli AG',
+                        routerLink: '/vischer'
+                    },
+                    {
+                        label: 'SOMTA Tools',
+                        routerLink: '/somta'
+                    },
+                    {
+                        label: 'WEXO TOOLS',
+                        routerLink: '/wexo'
+                    }
+                ]
             }
-          ],
-          column2: [
+
+        ];
+
+
+        this.menuSecond = [
             {
-              label: 'Threads',
-              routerLink: '/threads'
+                label: 'Products',
+                routerLink: '/product',
+                column1 : [
+                    {
+                        label: 'Taps',
+                        routerLink: 'product/taps'
+                    },
+                    {
+                        label: 'Drills',
+                        routerLink: 'product/drills'
+                    },
+                    {
+                        label: 'EndMills',
+                        routerLink: 'product/endmills'
+                    }
+                ],
+                column2: [
+                    {
+                        label: 'Reamers',
+                        routerLink: 'product/reamers'
+                    },
+                    {
+                        label: 'Indexables',
+                        routerLink: 'product/indexables'
+                    },
+                    {
+                        label: 'Gauges',
+                        routerLink: 'product/gauges'
+                    },
+                ],
+                column3: [
+                    {
+                        label: 'Regrinding',
+                        routerLink: '/regrinding'
+                    },
+                    {
+                        label: 'Cold Forming',
+                        routerLink: '/dies'
+                    },
+
+                ]
             },
             {
-              label: 'Indexables',
-              routerLink: '/indexables'
+                label: "Catalogs",
+                routerLink: '/catalogs',
+                column1 : [
+                    {
+                        label: 'Taps',
+                        routerLink: '/taps'
+                    },
+                    {
+                        label: 'Drills',
+                        routerLink: '/drills'
+                    },
+                    {
+                        label: 'EndMills',
+                        routerLink: '/mills'
+                    }
+                ],
+                column2: [
+                    {
+                        label: 'Threads',
+                        routerLink: '/threads'
+                    },
+                    {
+                        label: 'Indexables',
+                        routerLink: '/indexables'
+                    },
+                    {
+                        label: 'Reamers',
+                        routerLink: '/reamers'
+                    },
+                ],
+                column3: [
+                    {
+                        label: 'Gauges',
+                        routerLink: '/gauges'
+                    },
+                    {
+                        label: 'Cold Forming',
+                        routerLink: 'dies'
+                    },
+                    {
+                        label: 'Industrial Solutions',
+                        routerLink: '/industrialSolutions'
+                    }
+                ]
             },
             {
-              label: 'Reamers',
-              routerLink: '/reamers'
-            },
-          ],
-          column3: [
-            {
-              label: 'Gauges',
-              routerLink: '/gauges'
+                label: 'Industries',
+                routerLink: '/industry',
             },
             {
-              label: 'Rolling dies',
-              routerLink: 'dies'
+                label: 'About OSG',
+                routerLink: '/aboutOSG',
             },
             {
-              label: 'Industrial Solutions',
-              routerLink: '/industrialSolutions'
+                label: 'Group Members',
+                routerLink: '/members',
+            },
+            {
+                label: 'News',
+                routerLink: '/news',
+            },
+            {
+                label: 'Careers',
+                routerLink: '',
+                column1 : [
+                    {
+                        label: 'Jobs',
+                        routerLink: '/careers'
+                    },
+                    {
+                        label: 'Benefits',
+                        routerLink: '/benefits'
+                    }
+                ],
             }
-          ]
-        },
-        {
-          label: 'Industries',
-          routerLink: '/industry',
-        },
-        {
-          label: 'About OSG',
-          routerLink: '/aboutOSG',
-        },
-        {
-          label: 'Group Members',
-          routerLink: '/members',
+
+        ];
+
+
+
+        this.menuOptionsMobile = [
+            {
+                label: 'Products',
+                icon: 'pi pi-file',
+                items: [
+                    {
+                        label: 'Products',
+                        icon: 'pi pi-plus',
+                        routerLink: '/product'
+                    },
+                    {
+                        label: 'Taps',
+                        icon: 'pi pi-plus',
+                        routerLink: '/product/taps'
+                    },
+                    {
+                        label: 'Drills',
+                        icon: 'pi pi-file',
+                        routerLink: '/product/drills'
+                    },
+                    {
+                        label: 'EndMills',
+                        icon: 'pi pi-image',
+                        routerLink: '/product/endmills',
+                    },
+                    {
+                        label: 'Reamers',
+                        icon: 'pi pi-video',
+                        routerLink: '/product/reamers'
+                    },
+                    {
+                        label: 'Indexables',
+                        icon: 'pi pi-image',
+                        routerLink: '/product/indexables'
+                    },
+                    {
+                        label: 'Gauges',
+                        icon: 'pi pi-video',
+                        routerLink: '/product/gauges'
+                    }
+                ]
+            },
+            {
+                label: 'Catalogs',
+                icon: 'pi pi-file',
+                items: [
+                    {
+                        label: 'Taps',
+                        icon: 'pi pi-plus',
+                    },
+                    {
+                        label: 'Drills',
+                        icon: 'pi pi-file'
+                    },
+                    {
+                        label: 'EndMills',
+                        icon: 'pi pi-image'
+                    },
+                    {
+                        label: 'Reamers',
+                        icon: 'pi pi-video'
+                    },
+                    {
+                        label: 'Indexables',
+                        icon: 'pi pi-image'
+                    },
+                    {
+                        label: 'Gauges',
+                        icon: 'pi pi-video'
+                    }
+                ]
+            },
+            {
+                label: 'Industries',
+                icon: 'pi pi-folder-open'
+            },
+            {
+                label: 'About OSG',
+                icon: 'pi pi-print'
+            },
+            {
+                label: 'Group Members',
+                icon: 'pi pi-file-edit',
+                items: [
+                    {
+                        label: 'BASS GMBH',
+                        routerLink: '/members'
+                    },
+                    {
+                        label: 'BRUNSWICK TOOLING',
+                        routerLink: '/brunswick'
+                    },
+                    {
+                        label: 'NEXAM Aircraft',
+                        routerLink: '/nexam'
+                    },
+                    {
+                        label: 'FIUDI',
+                        routerLink: '/fiudi'
+                    },
+                    {
+                        label: 'OSG EX-CELL-O',
+                        routerLink: '/excello'
+                    },
+                    {
+                        label: 'Vischer & Bolli AG',
+                        routerLink: '/vischer'
+                    },
+                    {
+                        label: 'SOMTA Tools',
+                        routerLink: '/somta'
+                    },
+                    {
+                        label: 'WEXO TOOLS',
+                        routerLink: '/wexo'
+                    }
+                ]
+            },
+            {
+                label: 'Careers',
+                icon: 'pi pi-file-edit',
+                items: [
+                    {
+                        label: 'Jobs',
+                        routerLink: '/members'
+                    },
+                    {
+                        label: 'Benefits',
+                        routerLink: '/brunswick'
+                    }
+                ]
+            }
+        ];
+
+        this.menuLanguages = [
+            {
+                label: 'Options',
+                items: [
+                    {
+                        label: 'Refresh',
+                        icon: 'pi pi-refresh'
+                    },
+                    {
+                        label: 'Export',
+                        icon: 'pi pi-upload'
+                    }
+                ]
+            }
+        ];
+
+
+        this.loginForm = this.formBuilder.group({
+            login: ['', [Validators.required, Validators.email]],
+            password: ['', [Validators.required, Validators.minLength(3)]]
+        });
+
+        this.authService.getCurrentUser().subscribe(data => {
+            this.user = data;
+        })
+
+        this.authService.isAuthenticatedUser().subscribe(auth => {
+            this.isAuthenticated = auth;
+        })
+
+    }
+
+
+
+    closeCallback(e: any): void {
+        this.drawerRef.close(e);
+    }
+
+    onCountrySelected() {
+        console.log(this.selectedCountry);
+        this.translateService.use(this.selectedCountry.code);
+    }
+
+    searchProduct(event: AutoCompleteCompleteEvent) {
+
+        console.log(event);
+
+        event.query = event.query.trim();
+
+        let filtersCateg: Filter_Selected_Categ = new Filter_Selected_Categ("Product", 100, 0);
+        let filterSelected: Filter_Selected = new Filter_Selected("sku", [event.query]);
+        filtersCateg.filters_Selected.push(filterSelected);
+
+        if(event.query.length >= 4) {
+            this.productServices.getProductsBySearch(filtersCateg).subscribe(data => {
+                this.suggestionsProduct = data;
+
+                console.log(this.suggestionsProduct);
+            })
+        } else {
+            this.suggestionsProduct = [];
+        }
+    }
+
+
+    showDialog() {
+        this.visibleDialog = true;
+        this.toShowDialog.emit(this.visibleDialog);
+    }
+
+    webshop() {
+
+        console.log(this.credential);
+        this.visible = !this.visible;
+
+    }
+
+
+
+    login() {
+
+        console.log(this.credential);
+
+        this.credential.login = this.loginForm.get('login')?.value;
+        this.credential.password = this.loginForm.get('password')?.value;
+
+        console.log(this.credential);
+
+
+        if (this.loginForm.invalid) {
+            return;
         }
 
-      ];
+        this.userService.loginToGetToken(this.credential).subscribe({
+            next: (data) => {
+                this.user = data;
+                this.authService.loginUser(this.user);
+                this.router.navigateByUrl('/profile');
+            },
+            error: (err) => {
+
+                this.loginError = err.error?.message || 'Login failed. Please try again.';
+                console.error('Login error:', err);
+            }
+        });
+
+    }
 
 
 
-    this.menuOptionsMobile = [
-      {
-        label: 'Products',
-        icon: 'pi pi-file',
-        items: [
-          {
-            label: 'Products',
-            icon: 'pi pi-plus',
-            routerLink: '/product'
-          },
-          {
-            label: 'Taps',
-            icon: 'pi pi-plus',
-            routerLink: '/product/taps'
-          },
-          {
-            label: 'Drills',
-            icon: 'pi pi-file',
-            routerLink: '/product/drills'
-          },
-          {
-            label: 'EndMills',
-            icon: 'pi pi-image',
-            routerLink: '/product/endmills',
-          },
-          {
-            label: 'Reamers',
-            icon: 'pi pi-video',
-            routerLink: '/product/reamers'
-          },
-          {
-            label: 'Indexables',
-            icon: 'pi pi-image',
-            routerLink: '/product/indexables'
-          },
-          {
-            label: 'Gauges',
-            icon: 'pi pi-video',
-            routerLink: '/product/gauges'
-          }
-        ]
-      },
-      {
-        label: 'Catalogs',
-        icon: 'pi pi-file',
-        items: [
-          {
-            label: 'Taps',
-            icon: 'pi pi-plus',
-          },
-          {
-            label: 'Drills',
-            icon: 'pi pi-file'
-          },
-          {
-            label: 'EndMills',
-            icon: 'pi pi-image'
-          },
-          {
-            label: 'Reamers',
-            icon: 'pi pi-video'
-          },
-          {
-            label: 'Indexables',
-            icon: 'pi pi-image'
-          },
-          {
-            label: 'Gauges',
-            icon: 'pi pi-video'
-          }
-        ]
-      },
-      {
-          label: 'Industries',
-          icon: 'pi pi-folder-open'
-      },
-      {
-          label: 'About OSG',
-          icon: 'pi pi-print'
-      },
-      {
-        label: 'Group Members',
-        icon: 'pi pi-file-edit',
-        items: [
-          {
-            label: 'BASS GMBH',
-            routerLink: '/members'
-          },
-          {
-            label: 'BRUNSWICK TOOLING',
-            routerLink: '/brunswick'
-          },
-          {
-            label: 'NEXAM Aircraft',
-            routerLink: '/nexam'
-          },
-          {
-            label: 'FIUDI',
-            routerLink: '/fiudi'
-          },
-          {
-            label: 'OSG EX-CELL-O',
-            routerLink: '/excello'
-          },
-          {
-            label: 'Vischer & Bolli AG',
-            routerLink: '/vischer'
-          },
-          {
-            label: 'SOMTA Tools',
-            routerLink: '/somta'
-          },
-          {
-            label: 'WEXO TOOLS',
-            routerLink: '/wexo'
-          }
-        ]
-      }
-    ];
-
-    this.menuLanguages = [
-      {
-        label: 'Options',
-        items: [
-          {
-            label: 'Refresh',
-            icon: 'pi pi-refresh'
-          },
-          {
-            label: 'Export',
-            icon: 'pi pi-upload'
-          }
-        ]
-      }
-    ];
 
 
-  }
+    checkProductDetails(product: any) {
+
+        console.log(product);
+        if (product) {
+            console.log(product.sku);
+            this.router.navigate(["product", "search", product.sku]).then(() => {
+                window.location.reload();
+            });
+        }
+    }
+
+    displaySearch(event: any) {
+        console.log(event);
+        this.pop.toggle(event);
+    }
+
+    hideSearch() {
+        this.pop.hide();
+    }
+
+    homePage() {
+        this.router.navigate(['/home']);
+    }
 
 
-  closeCallback(e: any): void {
-    this.drawerRef.close(e);
-  }
+    chartView() {
+        console.log("going to chart view");
+        this.router.navigate(['/chart']).then(r => '');
+    }
 
-  onCountrySelected() {
-    console.log(this.selectedCountry);
-    this.translateService.use(this.selectedCountry.code);
-
-  }
-
-  searchProduct(event: AutoCompleteCompleteEvent) {
-
-     console.log(event);
-
-     event.query = event.query.trim();
-
-     let filtersCateg: Filter_Selected_Categ = new Filter_Selected_Categ("Product", 100, 0);
-     let filterSelected: Filter_Selected = new Filter_Selected("sku", [event.query]);
-     filtersCateg.filters_Selected.push(filterSelected);
-
-     if(event.query.length >= 4) {
-       this.productServices.getProductsBySearch(filtersCateg).subscribe(data => {
-         this.suggestionsProduct = data;
-
-         console.log(this.suggestionsProduct);
-       })
-     } else {
-       this.suggestionsProduct = [];
-     }
-
-
-  }
-
-  webshop() {
-    this.visible = !this.visible;
-  }
-
-
-  checkProductDetails(product: any) {
-
-    console.log(product);
-     if (product) {
-       console.log(product.sku);
-       this.router.navigate(["product", "search", product.sku]).then(() => {
-         window.location.reload();
-       });
-     }
-  }
-
-  displaySearch(event: any) {
-    console.log(event);
-      this.pop.toggle(event);
-  }
-
-  hideSearch() {
-    this.pop.hide();
-  }
-
-  homePage() {
-    this.router.navigate(['/home']);
-  }
-
-  protected readonly onfocus = onfocus;
+    protected readonly onfocus = onfocus;
 }
 
 

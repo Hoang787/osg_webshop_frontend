@@ -3,6 +3,7 @@ import {HttpClient, HttpHeaders} from '@angular/common/http';
 import {Observable} from 'rxjs';
 import {Filter_Selected} from '../Class/Filter_Selected';
 import {Filter_Selected_Categ} from '../Class/Filter_Selected_Categ';
+import {environment} from "../Environments/environment";
 
 
 @Injectable({
@@ -10,7 +11,7 @@ import {Filter_Selected_Categ} from '../Class/Filter_Selected_Categ';
 })
 export class ProductService {
 
-  private apiUrl: string = "http://localhost:8080/osgwebshop/";
+  private apiUrl: string = environment.apiUrl;
 
   constructor(private http: HttpClient) {
 
@@ -27,7 +28,7 @@ export class ProductService {
 
       try {
 
-        this.http.get(this.apiUrl + "product" + "/" + categ.toLowerCase() + "/" + sku, {headers: httpHeaders}).subscribe(resp => {
+        this.http.get(this.apiUrl + "/product/" + categ.toLowerCase() + "/" + sku, {headers: httpHeaders}).subscribe(resp => {
           resolve(resp);
         });
       } catch (error) {
@@ -47,7 +48,7 @@ export class ProductService {
     let httpHeaders: HttpHeaders = new HttpHeaders();
     httpHeaders = httpHeaders.set("Content-Type", "application/json");
 
-    return this.http.get(this.apiUrl + "product/" + categ.toLowerCase() , { headers: httpHeaders});
+    return this.http.get(this.apiUrl + "/product/" + categ.toLowerCase() , { headers: httpHeaders});
   }
 
 
@@ -58,14 +59,14 @@ export class ProductService {
 
     let httpBody = JSON.stringify(filtersCateg);
 
-    return this.http.post(this.apiUrl  + "product/search", httpBody, { headers: httpHeaders});
+    return this.http.post(this.apiUrl  + "/product/search", httpBody, { headers: httpHeaders});
   }
 
 
   getProductBySearchSku(sku: any) : Observable<any> {
     let httpHeaders: HttpHeaders = new HttpHeaders();
 
-    return this.http.get(this.apiUrl + "product/search/" + sku, {headers: httpHeaders});
+    return this.http.get(this.apiUrl + "/product/search/" + sku, {headers: httpHeaders});
   }
 
 
@@ -74,7 +75,7 @@ export class ProductService {
     let httpHeaders: HttpHeaders = new HttpHeaders();
     httpHeaders = httpHeaders.set("Content-Type", "application/json");
 
-     return this.http.get(this.apiUrl + "product/" + categ.toLowerCase() + "/filters", { headers: httpHeaders})
+     return this.http.get(this.apiUrl + "/product/" + categ.toLowerCase() + "/filters", { headers: httpHeaders})
   }
 
   getFiltersByCriterias(criterias: Filter_Selected_Categ): Observable<any> {
@@ -85,7 +86,7 @@ export class ProductService {
     let httpBody = JSON.stringify(criterias);
     console.log(httpBody);
 
-    return this.http.post(this.apiUrl + "product/" + criterias.category.toLowerCase() + "/filterByCriterias", httpBody, {headers: httpHeaders});
+    return this.http.post(this.apiUrl + "/product/" + criterias.category.toLowerCase() + "/filterByCriterias", httpBody, {headers: httpHeaders});
   }
 
   getProductByFilters(criterias: Filter_Selected_Categ): Observable<any> {
@@ -96,7 +97,7 @@ export class ProductService {
     let httpBody = JSON.stringify(criterias);
     console.log(httpBody);
 
-    return this.http.post(this.apiUrl + "product/" + criterias.category.toLowerCase() + "/filter", httpBody, {headers: httpHeaders});
+    return this.http.post(this.apiUrl + "/product/" + criterias.category.toLowerCase() + "/filter", httpBody, {headers: httpHeaders});
   }
 
 
@@ -108,7 +109,7 @@ export class ProductService {
     let httpBody = JSON.stringify(suggestions);
     console.log(httpBody);
 
-    return this.http.post(this.apiUrl + "product/" + suggestions.category.toLowerCase() + "/suggestions", httpBody, {headers: httpHeaders});
+    return this.http.post(this.apiUrl + "/product/" + suggestions.category.toLowerCase() + "/suggestions", httpBody, {headers: httpHeaders});
   }
 
 
@@ -120,7 +121,7 @@ export class ProductService {
     let httpBody = JSON.stringify(listSku);
     console.log(category);
 
-    return this.http.post(this.apiUrl  + "product/" + category.toLowerCase() + "/compare", httpBody, { headers: httpHeaders});
+    return this.http.post(this.apiUrl  + "/product/" + category.toLowerCase() + "/compare", httpBody, { headers: httpHeaders});
   }
 
 

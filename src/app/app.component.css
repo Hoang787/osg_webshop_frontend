@@ -52,7 +52,8 @@
 }
 
 .brand {
-  width: 100%;
+    width: 100%;
+
 }
 
 .brandImg img {
@@ -68,10 +69,20 @@
   border-bottom-right-radius: 10px;
   border-bottom-left-radius: 10px;
   width: auto;
+    height: 14rem;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    text-overflow: ellipsis;
 }
 
 .brandDetails a {
   color: #00559d;
+}
+
+.brandDetails p {
+
 }
 
 .myPoint {
@@ -127,7 +138,7 @@
 .blogs {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  gap: 1rem;
 }
 
 .blog {
@@ -140,17 +151,6 @@
   border-bottom-left-radius: 10px;
 }
 
-.blogDetails span {
-  overflow-wrap: break-word;
-}
-
-.blogDetails a {
-   color: #00559d;
-}
-
-.blog-item {
-  padding: 1.5rem !important;
-}
 
 :host(::ng-deep) .ngx-lite-video {
   border-top-right-radius: 10px;
@@ -172,12 +172,7 @@
   padding: 1rem;
 }
 
-.latest-news-item {
-  margin: 1rem;
-  border-radius: 0.5rem;
-  overflow: hidden;
-  transition: transform 0.4s ease, box-shadow 0.4s ease;
-}
+
 
 @keyframes scroll-left {
   0% {
@@ -253,6 +248,12 @@
     display: block;
   }
 
+    .latest-blogs .blogs {
+        display: grid;
+        grid-template-columns: repeat(1, 1fr);
+        grid-row-gap: 1rem;
+    }
+
   .carousel_inner img {
     width: 100%;
   }
@@ -273,14 +274,6 @@
 
   .brand {
     margin-top: 2rem;
-  }
-
-  .blogs {
-    display: block;
-  }
-
-  .blog {
-    margin-top: 1rem;
   }
 
   .videoProduct video {
@@ -474,9 +467,6 @@
   margin-bottom: 3rem;
 }
 
-.blogDetails a {
-  text-decoration: none;
-}
 
 .background-video {
   width: 100%;
@@ -550,11 +540,13 @@
   padding-left: 1rem;
 }
 
+.product-details img:hover {
+    animation: rotate 2s ease forwards;
+}
+
 .brandDetails a {
   text-decoration: none;
 }
-
-
 
 .clients {
   position: relative;
@@ -668,30 +660,24 @@
 }
 
 
-/* Responsive */
-@media (max-width: 768px) {
-  .stats-container {
-    grid-template-columns: repeat(2, 1fr);
-  }
+@media all and (min-width: 765px) and (max-width: 1025px) {
+    .stats-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
 
-  .product-box:nth-child(2)::after {
-    display: none;
-  }
+    .product-box:nth-child(2)::after {
+        display: none;
+    }
+
+
+    .products-section  .productCategory {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+    }
+
 }
 
-@media (max-width: 480px) {
-  .stats-container {
-    grid-template-columns: 1fr;
-  }
-
-  .product-box::after {
-    display: none;
-  }
-
-  .product-box:not(:last-child) {
-    border-bottom: 1px solid #e5e5e5;
-  }
-}
 
 
 @keyframes zoomIn {
@@ -706,5 +692,50 @@
   }
 }
 
+@keyframes rotate {
+    from {transform: rotate(0deg);}
+    to {transform: rotate(360deg);}
+}
 
 
+:host(::ng-deep) ngu-tile .tile {
+    border: none !important;
+    box-shadow: none !important;
+}
+
+
+article {
+    box-shadow: 0 10px 25px lightgrey;
+    height: 100%;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.blog-img {
+    overflow: hidden;
+}
+
+.post-category {
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+
+.title {
+    font-size: 20px;
+    font-weight: 700;
+    padding: 1rem;
+    color: #00559d;
+}
+
+.title a {
+    transition: 0.3s;
+}
+
+.title a:hover {
+
+}
+
+.post-date {
+    font-size: 14px;
+    margin-bottom: 0;
+}

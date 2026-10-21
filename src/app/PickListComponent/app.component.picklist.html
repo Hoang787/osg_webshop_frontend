@@ -12,7 +12,7 @@
   >
     <ng-template let-option let-selected="selected" #item>
       <div class="flex flex-wrap p-1 items-center gap-4 w-full">
-        <img class="w-12 shrink-0 rounded" src="assets/{{ option.images.product_images_file_path.length ? option.images.product_images_file_path[0] : '' }}" [alt]="option.name" style="max-width: 12rem"/>
+        <img class="w-12 shrink-0 rounded" src="{{mediaUrl}}/images/{{option.image}}" [alt]="option.name" style="max-width: 12rem"/>
         <div class="flex-1 flex flex-col">
           <span class="font-medium text-sm">{{ option.name }}</span>
           <span

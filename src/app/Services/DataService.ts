@@ -1,6 +1,7 @@
 import {HttpClient, HttpHeaders} from '@angular/common/http';
 import {Injectable} from '@angular/core';
 import {Observable} from 'rxjs';
+import {environment} from "../Environments/environment";
 
 
 @Injectable({
@@ -8,7 +9,7 @@ import {Observable} from 'rxjs';
 })
 export class DataService {
 
-  private apiUrl = "http://localhost:8080/osgwebshop";
+  private apiUrl = environment.apiUrl;
 
   constructor(private http: HttpClient) {
   }
@@ -45,10 +46,8 @@ export class DataService {
 
   downloadFile(fileInfo: any): Observable<Blob> {
 
-    console.log(fileInfo.path);
-    let fileToDownload = "assets/" + fileInfo.path;
-
-    return this.http.get(fileToDownload, { responseType: 'blob' });
+      console.log(fileInfo);
+    return this.http.get(fileInfo, { responseType: 'blob' });
   }
 
 

@@ -1,4 +1,4 @@
-import {Component, ElementRef, Input, OnInit, Signal, signal, viewChild, ViewChild} from '@angular/core';
+import {Component, OnInit, ViewChild} from '@angular/core';
 import {PickList} from 'primeng/picklist';
 import {NgClass} from '@angular/common';
 import {ProductVisitedService} from '../Services/ProductVisitedService';
@@ -6,6 +6,7 @@ import {Message} from 'primeng/message';
 import {DialogService, DynamicDialogConfig, DynamicDialogRef} from 'primeng/dynamicdialog';
 import {Button} from 'primeng/button';
 import {MessageService} from 'primeng/api';
+import {environment} from "../Environments/environment";
 
 
 
@@ -23,6 +24,7 @@ import {MessageService} from 'primeng/api';
 })
 export class PickListComponent implements OnInit {
 
+    mediaUrl = environment.mediaUrl;
   productsVisited: any[] = [];
   productsSelected: any[] = [];
   @ViewChild("listPickerProducts") listPicker!: PickList;

@@ -1,0 +1,258 @@
+
+<app-header></app-header>
+
+
+<div class="page-head">
+  <h1>My Cart</h1>
+  <span id="head-count"> ( {{ productsOrder().length }} products )</span>
+</div>
+
+<div class="cart row">
+
+    <div class="cart_inner col-md-9 col-lg-9">
+
+
+      <p-table
+        [value]="productsOrder()"
+        [paginator]="true"
+        [rows]="5"
+        [(first)]="first">
+
+        <ng-template pTemplate="header">
+          <tr>
+            <th>EDP</th>
+            <th>Product</th>
+            <th>Price</th>
+            <th>Discount (%)</th>
+            <th>Net Price</th>
+            <th>Quantity</th>
+            <th>Stock</th>
+            <th>Total</th>
+            <th></th>
+          </tr>
+        </ng-template>
+
+
+        <ng-template pTemplate="body" let-prod>
+
+          <tr>
+            <td>
+              {{prod.edp}}
+            </td>
+            <td>
+              {{prod.name}}
+            </td>
+            <td>
+              {{prod.price}}
+            </td>
+            <td>
+              {{prod.discount}}
+            </td>
+            <td>
+              {{prod.net_price}}
+            </td>
+            <td class="c-qty">
+              <div class="qty">
+                <button type="button" aria-label="Decrease quantity" data-step="-1" (click)="decrease(prod)">−</button>
+                <input type="number" min="1" max="250" value="{{prod.quantity}}" (change)="onQuantityChange(prod, $event)" aria-label="Quantity">
+                <button type="button" aria-label="Increase quantity" data-step="1" (click)="increase(prod)">+</button>
+              </div>
+            </td>
+            <td>
+              {{prod.stock}}
+            </td>
+            <td>
+              {{prod.total}}
+            </td>
+            <td class="cart_close">
+              <button (click)="deleteItem(prod)"><i class="fa fa-close"></i></button>
+            </td>
+          </tr>
+
+        </ng-template>
+
+
+        <ng-template pTemplate="paginatorright">
+          <div class="cart-totals" id="cart-totals" *ngIf="productsOrder().length > 0">
+            <dl>
+              <dt>Subtotal <span class="count" id="item-count"></span></dt>
+              <dd id="subtotal">52485</dd>
+
+              <dt>Shipping</dt>
+              <dd id="shipping">2145</dd>
+
+              <dt class="grand">Total</dt>
+              <dd class="grand" id="total">253614</dd>
+            </dl>
+          </div>
+        </ng-template>
+
+      </p-table>
+
+
+
+
+      <!--
+        <div class="checkout_btn_inner float-right">
+          <a class="btn_1" href="#">Continue Shopping</a>
+          <a class="btn_1 checkout_btn_1" href="#">Proceed to checkout</a>
+        </div>
+       -->
+
+     </div>
+
+  <div class="col-lg-3 col-md-3">
+
+
+  <div class="summary " aria-label="Order summary">
+    <h2>Order Details</h2>
+
+    <fieldset class="order-fields">
+      <div class="field">
+        <label for="order-ref">Order reference <span class="optional">(optional)</span></label>
+        <input id="order-ref" type="text" placeholder="PO-2026-0142">
+      </div>
+      <div class="field">
+        <label for="order-comment">Comment <span class="optional">(optional)</span></label>
+        <textarea id="order-comment" rows="3" placeholder="Delivery instructions, notes for our team…"></textarea>
+      </div>
+    </fieldset>
+
+    <div class="sidebar-total">
+      <span>Total</span>
+      <strong id="sidebar-total">25641</strong>
+    </div>
+
+    <button class="checkout" type="button">Proceed to checkout</button>
+    <button class="checkout" (click)="clearCart()"><i class="pi pi-shopping-bag"></i> Clear cart</button>
+  </div>
+
+  </div>
+
+</div>
+
+
+<div class="details">
+
+      <section class="address-card-section" aria-labelledby="shipping-title">
+        <h2>Shipping/Billing Address</h2>
+        <div class="pair">
+
+          <div class="address-card">
+
+            <header class="address-card_header">
+      <span class="address-card_icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/>
+          <circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>
+        </svg>
+      </span>
+              <h3 class="address-card_title" id="shipping-title">Billing address</h3>
+            </header>
+
+            <div class="address-card_body">
+              <address>
+                <span class="address-card_name">VANDELOISE Jonathan test</span>
+                22 ave des Nations<br>
+                bât Rimbaud entrée C<br>
+                étage 2<br>
+                93420 Villepinte<br>
+                France
+              </address>
+            </div>
+
+          </div>
+
+
+
+          <div class="address-card">
+
+        <header class="address-card_header">
+      <span class="address-card_icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/>
+          <circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>
+        </svg>
+      </span>
+          <h3 class="address-card_title" id="shipping-title">Shipping address</h3>
+        </header>
+
+        <div class="address-card_body">
+          <address>
+            <span class="address-card_name">VANDELOISE Jonathan test</span>
+            22 ave des Nations<br>
+            bât Rimbaud entrée C<br>
+            étage 2<br>
+            93420 Villepinte<br>
+            France
+          </address>
+        </div>
+
+        <div class="address-card_actions">
+          <button type="button" class="btn btn-secondary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>
+            </svg>
+            Change address
+          </button>
+          <button type="button" class="btn btn-ghost">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            Add new address
+          </button>
+        </div>
+
+          </div>
+
+
+
+    </div>
+  </section>
+
+  <section>
+    <h2>Shipping method</h2>
+    <div class="pair">
+
+      <div class="block">
+        <h3>Transporter</h3>
+        <p>UPS Express BE</p>
+        <p class="muted">Delivery the next business day before 12:00</p>
+
+        <div class="delivery">
+          <p-dropdown
+            [options]="transporters"
+            [(ngModel)]="selectedTransporter"
+            optionLabel="name"
+            placeholder="Select Transporter"
+            [style]="{ width: '100%', maxWidth: '360px' }"
+            styleClass="transporter-dropdown">
+          </p-dropdown>
+        </div>
+
+      </div>
+
+      <div class="block">
+        <h3>Shipment date</h3>
+        <p>22/05/2026</p>
+
+        <div class="delivery">
+          <p-floatLabel>
+             <p-calendar
+                 [(ngModel)]="dateDelivery"
+                 dateFormat="dd/mm/yy"
+                 [showIcon]="true"
+                 [showOnFocus]="false"
+                 inputId="buttondisplay" />
+            <label for="shipment_date">Schedule Delivery</label>
+          </p-floatLabel>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+</div>
+
+
+<app-footer></app-footer>

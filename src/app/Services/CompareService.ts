@@ -156,7 +156,7 @@ export class CompareService {
 
     if (category.toLowerCase() == "EndMills".toLowerCase()) {
 
-      this.criteriasMillsCompare = ["Cutting Diameter (DC)", "Number Cutting Edge (ZEFP)", "Tool Material", "Internal Coolant Supply" , "Shank Diameter (DCON)", "Usable Length (LU)", "Corner Radius (RE)", "Depth Of Cut Maximum (APMX)", "Functional Length (LF)", "Shank Type", "Geometry"];
+      this.criteriasMillsCompare = ["Cutting Diameter (DC)", "Number Cutting Edge (ZEFP)", "Tool Material", "Internal Coolant Supply" , "Shank Diameter (DCON)", "Usable Length (LU)", "Corner Radius (RE)", "Depth Of Cut Maximum (APMX)", "Functional Length (LF)", "Shank Type", "Specification"];
 
       for (let prod of products) {
 
@@ -169,8 +169,8 @@ export class CompareService {
             productToCompare.specsToCompare.push(new Specification("Cutting Diameter (DC)", prod.cutting_diameter));
           }
           if (spec == "Number Cutting Edge (ZEFP)") {
-            prod.peripheral_cutting_edge = this.decimalPipe.transform(prod.peripheral_cutting_edge, '1.0-4');
-            productToCompare.specsToCompare.push(new Specification("Number Cutting Edge (ZEFP)", prod.peripheral_cutting_edge));
+            prod.number_cutting_edge = this.decimalPipe.transform(prod.number_cutting_edge, '1.0-4');
+            productToCompare.specsToCompare.push(new Specification("Number Cutting Edge (ZEFP)", prod.number_cutting_edge));
           }
           if (spec == "Tool Material") {
             if(prod.tool_material.toLowerCase() == "CARB".toLowerCase()) {
@@ -211,8 +211,8 @@ export class CompareService {
           if (spec == "Shank Type") {
             productToCompare.specsToCompare.push(new Specification("Shank Type", prod.shank_type));
           }
-          if (spec == "Geometry") {
-            productToCompare.specsToCompare.push(new Specification("Geometry", prod.geometry));
+          if (spec == "Specification") {
+            productToCompare.specsToCompare.push(new Specification("Specification", prod.spec));
           }
 
         }
@@ -244,14 +244,14 @@ export class CompareService {
             productToCompare.specsToCompare.push(new Specification("Cutting Diameter (DC)", prod.cutting_diameter));
           }
 
-          if (spec == "Total Cut Length (TCL)") {
-            prod.thread_chamfer_length = this.decimalPipe.transform(prod.thread_chamfer_length, '1.0-4');
-            productToCompare.specsToCompare.push(new Specification("Total Cut Length (TCL)", prod.thread_chamfer_length));
+          if (spec == "Chamfer Length (TCL)") {
+            prod.chamfer_length = this.decimalPipe.transform(prod.chamfer_length, '1.0-4');
+            productToCompare.specsToCompare.push(new Specification("Chamfer Length (TCL)", prod.chamfer_length));
           }
 
           if (spec == "Number Cutting Edge (ZEFP)") {
-            prod.peripheral_cutting_edge = this.decimalPipe.transform(prod.peripheral_cutting_edge, '1.0-4');
-            productToCompare.specsToCompare.push(new Specification("Number Cutting Edge (ZEFP)", prod.peripheral_cutting_edge));
+            prod.number_cutting_edge = this.decimalPipe.transform(prod.number_cutting_edge, '1.0-4');
+            productToCompare.specsToCompare.push(new Specification("Number Cutting Edge (ZEFP)", prod.number_cutting_edge));
           }
 
           if (spec == "Shank Diameter (DCON)") {
@@ -296,7 +296,7 @@ export class CompareService {
             productToCompare.specsToCompare.push(new Specification("Cutting Diameter (DC)", prod.cutting_diameter));
           }
           if (spec == "Number Cutting Edge (ZEFP)") {
-            productToCompare.specsToCompare.push(new Specification("Peripheral Cutting Edge (ZEFP)", prod.peripheral_cutting_edge));
+            productToCompare.specsToCompare.push(new Specification("Number Cutting Edge (ZEFP)", prod.number_cutting_edge));
           }
           if (spec == "Depth Of Cut Maximum (APMX)") {
             prod.depth_cut_maximum = this.decimalPipe.transform(prod.depth_cut_maximum, '1.0-2');

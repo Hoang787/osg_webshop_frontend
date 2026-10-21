@@ -1,66 +1,97 @@
 import {HttpClient, HttpHeaders} from '@angular/common/http';
 import {Injectable} from '@angular/core';
 import {Observable} from 'rxjs';
+import {Product} from '../Class/Product';
 
 
 @Injectable({
-  providedIn: 'root'
+    providedIn: 'root'
 })
 export class ProductVisitedService {
 
-  private apiUrl = "http://localhost:8080/osgwebshop";
+    private apiUrl = "http://localhost:8080/osgwebshop";
+    private readonly STORAGE_KEY = 'recently_viewed_products';
+    private readonly MAX_ITEMS = 10;
 
-  private listProductVisited: any[] = [];
+    private listProductVisited: any[] = [];
 
-  constructor(private http: HttpClient) {
-  }
+    constructor(private http: HttpClient) {
+    }
+
+    save(productView: any): void {
+        try {
+            this.listProductVisited = this.getAll();
+            console.log(this.listProductVisited);
+
+            if(this.listProductVisited.length > 0) {
+                this.listProductVisited = this.listProductVisited.filter(prod =>
+                    prod.edp != productView.sku
+                );
+
+                console.log(this.listProductVisited);
+                this.listProductVisited.unshift(productView);
+                localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.listProductVisited));
+            } else {
+
+                this.listProductVisited.push(productView);
+                console.log(this.listProductVisited);
+                localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.listProductVisited));
+            }
+        } catch (err) {
+
+            console.error('Failed to save recently viewed products', err);
+        }
+    }
 
 
-  setProductVisited(product: any): void {
-    this.listProductVisited.unshift(product);
-  };
+
+    getAll(): any[] {
+        try {
+            const productViews = localStorage.getItem(this.STORAGE_KEY);
+            console.log(productViews);
+            return productViews ? (JSON.parse(productViews) as any[]) : [];
+        } catch (err) {
+            console.error('Failed to read recently viewed products', err);
+            return [];
+        }
+    }
 
 
-  saveProductvisitedList(products: any) {
-    this.listProductVisited = products;
-  }
+    getRecent(limit = 10): any[] {
+        return this.getAll().slice(0, limit);
+    }
 
 
-  getProductVisited(): any[] {
-    return this.listProductVisited;
-  }
+    remove(productId: number): void {
+        const filtered = this.getAll().filter(v => v.edp !== productId);
+        this.save(filtered);
+    }
 
 
-  addProductVisited(product: any) {
-     this.listProductVisited.pop();
-     this.listProductVisited.unshift(product);
-  }
+    clear(): void {
+        localStorage.removeItem(this.STORAGE_KEY);
+    }
 
 
-  clear(): void {
-    this.listProductVisited = [];
-  };
+    getProductVisitedById(categ: any, sku: any): Promise<any> {
 
+        let httpHeaders: HttpHeaders = new HttpHeaders();
+        httpHeaders = httpHeaders.set("Content-Type", "application/json");
 
-  getProductVisitedById(categ: any, sku: any): Promise<any> {
+        console.log("proceed");
+        return new Promise((resolve: any, reject: any) => {
 
-    let httpHeaders: HttpHeaders = new HttpHeaders();
-    httpHeaders = httpHeaders.set("Content-Type", "application/json");
+            try {
 
-    console.log("proceed");
-    return new Promise((resolve: any, reject: any) => {
+                this.http.get(this.apiUrl + "product" + "/" + categ.toLowerCase() + "/" + sku, {headers: httpHeaders}).subscribe(resp => {
+                    resolve(resp);
+                });
+            } catch (error) {
+                reject(error);
+            }
 
-      try {
-
-        this.http.get(this.apiUrl + "product" + "/" + categ.toLowerCase() + "/" + sku, {headers: httpHeaders}).subscribe(resp => {
-          resolve(resp);
         });
-      } catch (error) {
-        reject(error);
-      }
 
-    });
-
-  }
+    }
 
 }

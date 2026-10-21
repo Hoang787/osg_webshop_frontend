@@ -1,43 +1,144 @@
 import { Routes } from '@angular/router';
-import {HomeComponent} from './app.component.home';
-import {ProductComponent} from './ProductByCategory/app.component.products';
-import {ProductDetailsComponent} from './ProductDetails/app.component.productDetails';
-import {ProductGeneralComponent} from './ProductsGeneral/app.component.productGeneral';
-import {DomainComponent} from './Industry/app.component.domain';
-import {IndustryComponent} from './Industry/app.component.industry';
-import {CatalogComponent} from './Catalogs/app.component.catalog';
-import {MapSiteComponent} from './OSGMapSite/app.component.mapsite';
-import {FactoryComponent} from './OSGFactory/app.component.factory';
-import {CompanyComponent} from './OSGCompany/app.component.company';
-import {NewsComponent} from './News/app.component.news';
-import {EventDetailsComponent} from './Events/app.component.eventdetails';
-import {PrivacyComponent} from './Privacy/app.component.privacy';
-import {AboutOSGComponent} from './AboutOSG/app.component.aboutOSG';
-import {ContactComponent} from './Customer_Services/app.component.contact';
-import {GroupMembersComponent} from './Group_Members/app.component.groupmembers';
-import {MemberComponent} from './Member/app.component.member';
-import {NewProductComponent} from './News/app.component.newproduct';
+import {AuthGuard} from "./Services/AuthGuardService";
 
 
 export const routes: Routes = [
-  { path: 'home', component: HomeComponent },
+    {
+        path: 'home',
+        loadComponent: () =>
+            import('./app.component.home').then(m => m.HomeComponent)
+    },
   { path: '', redirectTo: '/home', pathMatch: 'full' },
-  { path: 'product/:categ', component: ProductComponent },
-  { path: 'product/:categ/:id', component: ProductDetailsComponent },
-  { path: 'product', component: ProductGeneralComponent },
-  { path: 'industry', component: DomainComponent },
-  { path: 'automotive', component: IndustryComponent },
-  { path: 'map', component: MapSiteComponent },
-  { path: 'factory', component: FactoryComponent },
-  { path: 'factory/:country', component: FactoryComponent },
-  { path: 'history', component: CompanyComponent },
-  { path: 'newproduct', component: NewProductComponent},
-  { path: 'news', component: NewsComponent },
-  { path: 'eventdetails', component: EventDetailsComponent },
-  { path: 'privacy', component: PrivacyComponent },
-  { path: 'aboutOSG', component: AboutOSGComponent },
-  { path: 'contact', component: ContactComponent },
-  { path: 'groupmembers', component: GroupMembersComponent },
-  { path: 'members', component: MemberComponent },
-  { path: 'catalogs', component: CatalogComponent }
+    {
+        path: 'product/:categ',
+        loadComponent: () =>
+            import('./ProductByCategory/app.component.products').then(m => m.ProductComponent)
+    },
+    {
+        path: 'product/:categ/:id',
+        loadComponent: () =>
+            import('./ProductDetails/app.component.productDetails').then(m => m.ProductDetailsComponent)
+    },
+    {
+        path: 'product',
+        loadComponent: () =>
+            import('./ProductsGeneral/app.component.productGeneral').then(m => m.ProductGeneralComponent)
+    },
+    {
+        path: 'industry',
+        loadComponent: () =>
+            import('./Industry/app.component.domain').then(m => m.DomainComponent)
+    },
+    {
+        path: 'automotive',
+        loadComponent: () =>
+            import('./Industry/app.component.industry').then(m => m.IndustryComponent)
+    },
+    {
+        path: 'map',
+        loadComponent: () =>
+            import('./OSGMapSite/app.component.mapsite').then(m => m.MapSiteComponent)
+    },
+    {
+        path: 'factory',
+        loadComponent: () =>
+            import('./OSGFactory/app.component.factory').then(m => m.FactoryComponent)
+    },
+    {
+        path: 'factory/:country',
+        loadComponent: () =>
+            import('./OSGFactory/app.component.factory').then(m => m.FactoryComponent)
+    },
+    {
+        path: 'history',
+        loadComponent: () =>
+            import('./OSGCompany/app.component.company').then(m => m.CompanyComponent)
+    },
+    {
+        path: 'newproduct',
+        loadComponent: () =>
+            import('./News/app.component.newproduct').then(m => m.NewProductComponent)
+    },
+    {
+        path: 'news',
+        loadComponent: () =>
+            import('./News/app.component.news').then(m => m.NewsComponent)
+    },
+    {
+        path: 'eventdetails',
+        loadComponent: () =>
+            import('./Events/app.component.eventdetails').then(m => m.EventDetailsComponent)
+    },
+    {
+        path: 'privacy',
+        loadComponent: () =>
+            import('./Privacy/app.component.privacy').then(m => m.PrivacyComponent)
+    },
+    {
+        path: 'aboutOSG',
+        loadComponent: () =>
+            import('./AboutOSG/app.component.aboutOSG').then(m => m.AboutOSGComponent)
+    },
+    {
+        path: 'contact',
+        loadComponent: () =>
+            import('./Customer_Services/app.component.contact').then(m => m.ContactComponent)
+    },
+    {
+        path: 'groupmembers',
+        loadComponent: () =>
+            import('./Group_Members/app.component.groupmembers').then(m => m.GroupMembersComponent)
+    },
+    {
+        path: 'members',
+        loadComponent: () =>
+            import('./Member/app.component.member').then(m => m.MemberComponent)
+    },
+    {
+        path: 'catalogs',
+        loadComponent: () =>
+            import('./Catalogs/app.component.catalog').then(m => m.CatalogComponent)
+    },
+    {
+        path: 'regrinding',
+        loadComponent: () =>
+        import('./Regrinding/app.component.regrinding').then(m => m.RegrindingComponent)
+    },
+    {
+        path: 'regrinding/contact',
+        loadComponent: () =>
+            import('./RegrindingContact/app.component.regrindcontact').then(m => m.RegrindingContactComponent)
+    },
+    {
+        path: 'dies',
+        loadComponent: () =>
+            import('./Dies/app.component.dies').then(m => m.DiesComponent)
+    },
+    {
+        path: 'careers',
+        loadComponent: () =>
+            import('./Careers/app.component.careers').then(m => m.CareersComponent)
+    },
+    {
+        path: 'careers/offer/:id',
+        loadComponent: () =>
+            import('./JobOffer/app.component.offer').then(m => m.OfferComponent)
+    },
+    {
+        path: 'benefits',
+        loadComponent: () =>
+            import('./Benefits/app.component.benefits').then(m => m.BenefitsComponent)
+    },
+    {
+        path: 'profile',
+        canActivate: [AuthGuard],
+        loadComponent: () =>
+            import('./Profile/app.component.profile').then(m => m.ProfileComponent)
+    },
+    { path: 'chart',
+        canActivate: [AuthGuard],
+        loadComponent: () =>
+            import('./Chart/app.component.chart').then(m => m.ChartComponent)
+    }
+
 ];

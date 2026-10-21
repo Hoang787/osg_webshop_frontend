@@ -167,7 +167,11 @@
 
 .panelPDF {
   position: absolute;
-  width: 90vw;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  width: 70vw;
   background-color: grey;
   padding-bottom: 2rem;
   z-index: 1000;
@@ -384,6 +388,7 @@
 
 .card-product-image {
   max-width: 10rem;
+    max-height: 7rem;
 }
 
 .product-image {
@@ -460,8 +465,8 @@
 }
 
 
-.drawingFormats {
-
+:host(::ng-deep) .p-inputnumber-horizontal .p-inputnumber-input {
+    width: 5rem;
 }
 
 @media all and (min-width: 320px) and (max-width: 768px) {
@@ -491,7 +496,13 @@
     width: auto;
   }
 
+    .productList .product_Image {
+        border-right: none;
+    }
 
+    .productList .product_Spec {
+        border-right:  none;
+    }
 
 }
 

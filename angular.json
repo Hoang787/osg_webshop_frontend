@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "WebshopFrontend": {
+    "OSG": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -13,7 +13,7 @@
         "build": {
           "builder": "@angular-devkit/build-angular:application",
           "options": {
-            "outputPath": "dist/webshop-frontend",
+            "outputPath": "dist/osg-webshop",
             "index": "src/index.html",
             "browser": "src/main.ts",
             "polyfills": [
@@ -51,12 +51,18 @@
                 {
                   "type": "initial",
                   "maximumWarning": "500kB",
-                  "maximumError": "1MB"
+                  "maximumError": "1.5MB"
                 },
                 {
                   "type": "anyComponentStyle",
                   "maximumWarning": "4kB",
                   "maximumError": "8kB"
+                }
+              ],
+              "fileReplacements": [
+                {
+                  "replace": "src/app/Environments/environment.ts",
+                  "with": "src/app/Environments/environment.prod.ts"
                 }
               ],
               "outputHashing": "all"
@@ -74,10 +80,10 @@
           "builder": "@angular-devkit/build-angular:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "WebshopFrontend:build:production"
+              "buildTarget": "OSG:build:production"
             },
             "development": {
-              "buildTarget": "WebshopFrontend:build:development"
+              "buildTarget": "OSG:build:development"
             }
           },
           "defaultConfiguration": "development"

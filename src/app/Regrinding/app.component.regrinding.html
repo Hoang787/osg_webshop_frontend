@@ -1,0 +1,138 @@
+<app-header xmlns="http://www.w3.org/1999/html"></app-header>
+
+     <div class="container">
+
+       <div class="services-info">
+
+         <h4>OSG Regrind Services</h4>
+
+         <div class="row">
+
+           <div class="col-lg-7 col-md-7 col-xs-5">
+               <p>  Extend the life of your tools with OSG’s high-quality regrinding services. We offer: </p>
+
+              <ul>
+
+                  <li> <strong> Multiple Coating Options </strong>: Choose from a variety of coatings for both carbide and HSS tools, including EgiAs, TiAIN, WXL, TiN, and more. </li>
+                  <li> <strong> Expert Support </strong>:  Our technical specialists recommend optimal geometries and cutting conditions to maximize tool performance. </li>
+                  <li> <strong> Competitive Pricing </strong>: Affordable rates with discounts on volume orders. </li>
+                  <li> <strong> Exceptional Quality </strong>: Regrinding follows original OSG specs and inspection standards to ensure tool life comparable to new. </li>
+                  <li> <strong> Support for All Brands </strong>: We regrind competitor tools using OSG geometry and coatings for enhanced performance. </li>
+
+              </ul>
+           </div>
+
+           <div class="col-lg-5 col-md-5 col-xs-3 services-img">
+
+               <img src="assets/img/toolregrind.png" alt=""/>
+
+           </div>
+
+         </div>
+
+       </div>
+
+
+
+       <div class="services">
+
+         <div class="isotope-filters">
+           <div class="portfolio-filters">
+             <button class="filter" [ngClass]="{'active' : activeButton === 'drills'}" (click)="displayService('drills')">Drills</button>
+             <button class="filter" [ngClass]="{'active' : activeButton === 'endmills'}" (click)="displayService('endmills')">EndMills</button>
+             <button class="filter" [ngClass]="{'active' : activeButton === 'dies'}"  (click)="displayService('dies')">Dies</button>
+           </div>
+         </div>
+
+         <div>
+
+             <div class="service-item zoom-out-element" id="drills">
+
+               <div class="service-description row">
+                  <div class="service-content col-lg-8 col-md-8 col-xs-5">
+                    <h4>Regrinding and Recoating Drills</h4>
+                    <p>OSG specializes in the regrinding and recoating of high-performance high-speed steel and carbide drills.
+                      Whether it’s cobalt high-speed, stub-length EX-GOLD® drills or 30×D coolant-fed carbide A Brand ADO series, we do it all.
+                      In addition to applying original geometry and coating technology to OSG drills, we are also capable of regrinding and recoating competitor drills to new condition.</p>
+
+                      <button class="buttonContact" (click)="contactCS()">
+                        Contact
+                      </button>
+
+                  </div>
+                  <div class="service-content col-lg-4 col-md-4 col-xs-3">
+                    <img src="assets/img/regrind-drills.jpg" alt="">
+                  </div>
+               </div>
+
+             </div>
+
+             <div class="service-item zoom-out-element collapsed" id="endmills">
+
+             <div class="service-description row">
+               <div class="service-content col-lg-8 col-md-8 col-xs-5">
+                 <h4>Regrinding and Recoating EndMills</h4>
+                 <p>
+                   OSG specializes in the regrinding and recoating of high-performance high-speed steel and carbide end mills.
+                   Whether it’s large-diameter HSS end mills or variable-helix carbide end mills like the HY-PRO® CARB-VGx, we have the equipment and expertise to handle it all.
+                   In addition to applying original geometry and coating technology to OSG end mills, we are also capable of regrinding and recoating competitor mills to like-new condition.
+                 </p>
+
+                   <button class="buttonContact" (click)="contactCS()">
+                     Contact
+                   </button>
+
+               </div>
+
+               <div class="service-content col-lg-4 col-md-4 col-xs-3">
+                 <img src="assets/img/regrind-endmills.jpg" alt="">
+               </div>
+             </div>
+
+             </div>
+
+
+             <div class="service-item zoom-out-element collapsed" id="dies">
+
+             <div class="service-description row">
+               <div class="service-content col-lg-8 col-md-8 col-xs-5">
+
+                   <h4>Die Reconditioning Services</h4>
+
+                   <p>OSG offers comprehensive die reconditioning services designed to extend tool life and reduce overall tooling costs.
+                       By utilizing this program, customers can achieve significant savings compared to purchasing new tooling.
+                   </p>
+
+                   <p>We specialize in reconditioning flat dies, cylindrical dies, and rack dies with precision and care:</p>
+
+                   <ul>
+                       <li><strong>Flat Dies</strong> &ndash; Reground by removing minimal material to preserve tool life or reground to customer specifications.</li>
+                       <li><strong>Cylindrical Dies</strong> &ndash; Reground to the next suitable diameter based on the requested pitch.</li>
+                       <li><strong>Rack Dies</strong> &ndash; Reconditioned by removing the existing form profile, regrinding a new one, and attaching a shim plate to restore the die to like-new dimensions.</li>
+                   </ul>
+
+                   <p>
+                       Every die received undergoes a comprehensive inspection to ensure it’s suitable for regrinding.
+                       If a die does not meet reconditioning standards, we promptly return it to the customer.
+                       OSG’s die reconditioning services help you boost performance, extend tool life, and cut costs without compromising quality.
+                   </p>
+
+                   <button class="buttonContact" (click)="contactCS()">
+                     Contact
+                   </button>
+
+               </div>
+               <div class="service-content col-lg-4 col-md-4 col-xs-3">
+                 <img src="assets/img/regrind-dies.jpg" alt="">
+               </div>
+             </div>
+
+             </div>
+
+            </div>
+
+       </div>
+
+     </div>
+
+<app-footer></app-footer>

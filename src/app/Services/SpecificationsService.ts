@@ -14,7 +14,13 @@ export class SpecificationsService {
 
               spec.name == "Type" ? spec.specValue = product.type : null;
               spec.name == "Type Tap" ? spec.specValue = product.type_tap : null;
-              spec.name == "Hole Type Application" ? spec.specValue = product.hole_type_application : null;
+                if(spec.name == "Hole Type Application") {
+                    if (product.hole_type_application.toLowerCase() == "Both".toLowerCase()) {
+                        spec.specValue = "Through and Blind"
+                    } else {
+                        spec.specValue = product.hole_type_application.charAt(0).toUpperCase()  + product.hole_type_application.slice(1);
+                    }
+                }
               spec.name == "Thread Type" ? spec.specValue = product.thread_type : null;
               spec.name == "Thread Pitch (TP)" ? spec.specValue = product.thread_pitch : null;
               spec.name == "DIN" ? spec.specValue = product.din : null;
@@ -141,7 +147,7 @@ export class SpecificationsService {
            spec.name == "Total Length (OAL)" ? spec.specValue = product.total_length : null;
            spec.name == "Shank Diameter (DCON)" ? spec.specValue = product.shank_diameter : null;
            spec.name == "Applicable Body" ? spec.specValue = product.applicable_body : null;
-           spec.name == "Geometry" ? spec.specValue = product.geometry : null;
+           spec.name == "Specification" ? spec.specValue = product.geometry : null;
            spec.name == "Thread Length (THLGTH)" ? spec.specValue = product.thread_length: null;
 
          }

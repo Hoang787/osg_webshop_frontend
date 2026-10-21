@@ -1,16 +1,13 @@
-import {AfterViewInit, Component, ElementRef, Inject, OnInit, Renderer2, ViewChild} from '@angular/core';
+import {Component, ElementRef, OnInit, ViewChild} from '@angular/core';
 import {CommonModule} from '@angular/common';
-import maplibregl, { Map, NavigationControl, Marker, LngLat } from 'maplibre-gl';
-
-import {NominatimResponse} from '../Class/NominatimResponse';
+import maplibregl, { Map, NavigationControl } from 'maplibre-gl';
 import {HeaderComponent} from '../Pages/app.component.header';
 import {FooterComponent} from '../Pages/app.component.footer';
 import {NominatimService} from '../Services/NominatingService';
 import {FactoriesService} from '../Services/FactoriesService';
 import {Router} from '@angular/router';
 import {Popover} from 'primeng/popover';
-import {MenuItem} from 'primeng/api';
-import {Tooltip, TooltipModule} from 'primeng/tooltip';
+import {TooltipModule} from 'primeng/tooltip';
 
 
 

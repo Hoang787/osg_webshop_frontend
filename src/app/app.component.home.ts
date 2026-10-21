@@ -4,8 +4,8 @@ import {
   Component,
   ElementRef,
   HostListener,
-  OnInit, signal,
-  ViewChild, WritableSignal
+  OnInit,
+  ViewChild,
 } from '@angular/core';
 
 import { MatSelectModule} from '@angular/material/select';
@@ -21,7 +21,7 @@ import {HeaderComponent} from './Pages/app.component.header';
 import {FooterComponent} from './Pages/app.component.footer';
 import {Category} from './Class/Category';
 import {CategoryService} from './Services/CategoryService';
-import {DomSanitizer, SafeResourceUrl} from '@angular/platform-browser';
+import {DomSanitizer} from '@angular/platform-browser';
 import {NgxLiteYoutubeModule} from 'ngx-lite-video';
 import {DataService} from './Services/DataService';
 import {CarouselModule} from 'primeng/carousel';
@@ -31,6 +31,7 @@ import {
   NguCarouselDefDirective, NguCarouselNextDirective, NguCarouselPrevDirective,
   NguTileComponent
 } from '@ngu/carousel';
+import {ProductVisitedService} from "./Services/ProductVisitedService";
 
 
 
@@ -128,7 +129,7 @@ export class HomeComponent implements OnInit, AfterViewInit {
   withAnim = true;
 
 
-  constructor(private el: ElementRef , private builder : AnimationBuilder, private router: Router, private dataService:  DataService, private categoryService: CategoryService, private _sanitizer: DomSanitizer, private cdr: ChangeDetectorRef) {
+  constructor(private el: ElementRef , private builder : AnimationBuilder, private router: Router, private dataService:  DataService, private categoryService: CategoryService, private _sanitizer: DomSanitizer, private cdr: ChangeDetectorRef, private productVisitedService: ProductVisitedService) {
 
   }
 
@@ -188,6 +189,7 @@ export class HomeComponent implements OnInit, AfterViewInit {
     this.getDataYoutube();
 
     this.youtubeVideos = [];
+    this.productVisitedService.clear();
   };
 
   ngAfterViewInit() {
@@ -215,7 +217,6 @@ export class HomeComponent implements OnInit, AfterViewInit {
 
       this.dataService.getLastVideos().subscribe(data => {
           this.youtubeVideos = data;
-          this.mainVideo = this.youtubeVideos[0];
           console.log(this.youtubeVideos);
       });
   }

@@ -51,16 +51,46 @@
     <div class="productCategory">
 
         <div class="product-card zoom-in" *ngFor="let categ of categories">
-          <a routerLink="/product/{{categ.category}}">
-          <div class="product-details">
-            <div class="icon d-flex justify-content-center align-items-center">
-            <img src="{{categ.image}}"/>
+
+            <div *ngIf="categ.category.toLowerCase() !== 'Regrinding'.toLowerCase() && categ.category.toLowerCase() !== 'Cold Forming'.toLowerCase()">
+                <a routerLink="/product/{{categ.category}}">
+                    <div class="product-details">
+                        <div class="icon d-flex justify-content-center align-items-center">
+                            <img src="{{categ.image}}"/>
+                        </div>
+                        <div class=" d-flex justify-content-center align-items-center">
+                            <h5 class="">{{categ.category}}</h5>
+                        </div>
+                    </div>
+                </a>
             </div>
-            <div class=" d-flex justify-content-center align-items-center">
-            <h5 class="">{{categ.category}}</h5>
+
+            <div *ngIf="categ.category.toLowerCase() == 'Cold Forming'.toLowerCase()">
+                <a routerLink="/dies">
+                    <div class="product-details">
+                        <div class="icon d-flex justify-content-center align-items-center">
+                            <img src="{{categ.image}}"/>
+                        </div>
+                        <div class=" d-flex justify-content-center align-items-center">
+                            <h5 class="">{{categ.category}}</h5>
+                        </div>
+                    </div>
+                </a>
             </div>
-          </div>
-          </a>
+
+            <div *ngIf="categ.category.toLowerCase() == 'Regrinding'.toLowerCase()">
+                <a routerLink="/regrinding">
+                    <div class="product-details">
+                        <div class="icon d-flex justify-content-center align-items-center">
+                            <img src="{{categ.image}}"/>
+                        </div>
+                        <div class=" d-flex justify-content-center align-items-center">
+                            <h5 class="">{{categ.category}}</h5>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
         </div>
 
     </div>
@@ -130,19 +160,22 @@
 
     <ngu-tile  *nguCarouselDef="let item;">
       <div class="brand">
+
         <div class="brand-item">
+            <a href="{{item.link}}" target="_blank" class="stretched-link">
           <div class="brandImg">
             <img src="{{item.image}}" class="" alt="">
           </div>
+           </a>
           <div class="brandDetails">
-            <a href="https://www.wexo.com/en/" target="_blank" class="stretched-link">
               <h3>{{item.name}}</h3>
-            </a>
-            <p>Provident nihil minus qui consequtatur non omnis maiores. Eos accusantium minus dolores iure
-                perferendis.
+
+            <p>
+                {{item.description}}
             </p>
           </div>
         </div>
+
       </div>
     </ngu-tile>
     <ul class="myPoint" NguCarouselPoint>
@@ -232,6 +265,7 @@
   </div>
 
 
+    <!--
   <div class="mt-5">
     <h3 class="">New Products</h3>
   </div>
@@ -268,6 +302,7 @@
     </ngu-carousel>
 
   </div>
+  -->
 
   </section>
 
@@ -332,23 +367,23 @@
       <h3>Recent Blogs</h3>
     </div>
 
-    <div class="col-lg-12 col-md-12 col-xs-6 blogs">
+      <div class="blogs gy-4">
+          <div class="" *ngFor="let video of youtubeVideos">
+              <article>
+                  <div class="blog-img">
+                      <ngx-lite-youtube [videoId]="video?.videoId"></ngx-lite-youtube>
+                  </div>
+                  <h2 class="title">
+                      {{video?.title}}
+                  </h2>
+                  <div class="d-flex align-items-center">
+                      <div class="blog-meta">
 
-      <div class="blog" *ngFor="let video of youtubeVideos">
-        <div class="blog-item">
-          <div class="blogVideo">
-            <ngx-lite-youtube [videoId]="video?.videoId"></ngx-lite-youtube>
+                      </div>
+                  </div>
+              </article>
           </div>
-          <div class="blogDetails">
-            <a href="" class="stretched-link">
-              <h4> {{video?.title}} </h4>
-            </a>
-
-          </div>
-        </div>
       </div>
-
-    </div>
   </section>
 
 

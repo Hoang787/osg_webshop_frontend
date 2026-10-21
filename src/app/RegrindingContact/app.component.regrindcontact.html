@@ -1,0 +1,202 @@
+
+
+
+<app-header></app-header>
+
+<div class="main-container">
+  <!-- Author: FormBold Team -->
+  <!-- Learn More: https://formbold.com -->
+  <div class="form-wrapper">
+    <img
+      src="assets/img/shapinglogo.jpg"
+      alt="OSG Tool Reconditioning"
+      class="form-image"
+    />
+
+    <form action="https://formbold.com/s/FORM_ID" method="POST">
+
+      <div class="form-header">
+        <h2 class="form-title">OSG Tool Reconditioning</h2>
+      </div>
+
+      <div class="form-group">
+        <label for="fullname" class="form-label">First Name</label>
+        <input
+          type="text"
+          name="fullname"
+          id="fullname"
+          class="form-input"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="employee-id" class="form-label">Last Name</label>
+        <input
+          type="text"
+          name="employee-id"
+          id="employee-id"
+          class="form-input"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="department" class="form-label">Company Name</label>
+        <input
+          type="text"
+          name="department"
+          id="department"
+          class="form-input"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="email" class="form-label">Email*</label>
+        <input
+          type="email"
+          name="email"
+          id="email"
+          class="form-input"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="phone" class="form-label">Phone Number*</label>
+        <input
+          type="tel"
+          name="phone"
+          id="phone"
+          class="form-input"
+          required
+        />
+      </div>
+
+      <!-- Availability Details -->
+      <div class="form-group">
+        <label class="form-label">Is your company an authorized OSG Distributor?</label>
+        <div class="options-group">
+          <label class="option-item"
+          ><input
+            type="checkbox"
+            name="availability-days"
+            value="mon"
+            class="form-checkbox"
+          />
+            Yes</label
+          >
+          <label class="option-item"
+          ><input
+            type="checkbox"
+            name="availability-days"
+            value="tue"
+            class="form-checkbox"
+          />
+            Non</label
+          >
+
+        </div>
+      </div>
+
+
+
+      <div class="form-group">
+        <label class="form-label">Tool Type</label>
+        <div class="radio-group">
+          <label class="option-item">
+            <input
+              type="radio"
+              name="is-recurring"
+              value="yes"
+              class="form-radio"
+            />
+            Drill
+          </label>
+          <label class="option-item">
+            <input
+              type="radio"
+              name="is-recurring"
+              value="no"
+              class="form-radio"
+            />
+            End Mill
+          </label>
+          <label class="option-item">
+            <input
+              type="radio"
+              name="is-recurring"
+              value="yes"
+              class="form-radio"
+            />
+            Die
+          </label>
+          <label class="option-item">
+            <input
+              type="radio"
+              name="is-recurring"
+              value="no"
+              class="form-radio"
+            />
+            Other
+          </label>
+        </div>
+      </div>
+
+
+
+      <!-- Additional Information -->
+      <div class="form-group">
+        <label for="notes" class="form-label"
+        >Tool Details & Requirements </label
+        >
+        <textarea
+          name="notes"
+          id="notes"
+          rows="4"
+          class="form-textarea"
+        ></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">
+          Upload File
+        </label>
+
+        <div class="formbold-mb-4 formbold-file-input">
+
+          <label for="file">
+            <div>
+              <img src="assets/img/cloud.png" alt=""/>
+              <input type="file" name="file" id="file" />
+              <span class="formbold-drop-file"> Browse Files </span>
+              <span class="formbold-browse"> Drag and Drop File Here </span>
+            </div>
+          </label>
+        </div>
+        <span>Upload additional information such as drawings, images or sketches</span>
+      </div>
+
+      <!-- Consent -->
+      <div class="consent-group">
+        <input
+          type="checkbox"
+          id="consent"
+          class="form-checkbox"
+          required
+        />
+        <label for="consent" class="consent-label">
+          I confirm that I am agree to Terms and Conditions
+        </label>
+      </div>
+
+      <!-- Submit Button -->
+      <button type="submit" class="submit-btn"
+      >Submit</button
+      >
+    </form>
+  </div>
+</div>
+
+
+<app-footer></app-footer>

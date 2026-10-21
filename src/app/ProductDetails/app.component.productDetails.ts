@@ -1,16 +1,15 @@
-import {AfterViewInit, Component, ElementRef, HostListener, OnInit, ViewChild, viewChild} from '@angular/core';
-import {ActivatedRoute, Router, RouterLink} from '@angular/router';
+import {Component, ElementRef, HostListener, OnInit, ViewChild} from '@angular/core';
+import {ActivatedRoute, Router} from '@angular/router';
 import {NgForOf} from '@angular/common';
 import {GalleriaModule} from 'primeng/galleria';
 import {TabsModule} from 'primeng/tabs';
-import {Card} from 'primeng/card';
 import {TableModule} from 'primeng/table';
 import {Button} from 'primeng/button';
 import {InputGroup} from 'primeng/inputgroup';
 import {InputGroupAddon} from 'primeng/inputgroupaddon';
 import {Popover} from 'primeng/popover';
 import {InputText} from 'primeng/inputtext';
-import {FormsModule} from '@angular/forms';
+import {FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators} from '@angular/forms';
 import {Footer, MessageService} from 'primeng/api';
 import {Toast} from 'primeng/toast';
 import {Dialog} from 'primeng/dialog';
@@ -35,12 +34,18 @@ import {PickListComponent} from '../PickListComponent/app.component.picklist';
 import {CompareService} from '../Services/CompareService';
 import { NgxImageZoomModule } from 'ngx-image-zoom';
 import {ProgressSpinner} from 'primeng/progressspinner';
+import {environment} from "../Environments/environment";
+import {InputNumber} from "primeng/inputnumber";
+import {UserToken} from "../Class/UserToken";
+import {UserService} from "../Services/UserService";
+import {SessionAuthService} from "../Services/SessionAuthService";
+import {CartService} from "../Services/CartService";
 
 
 
 
 @Component({
-  imports: [HeaderComponent, FooterComponent, NgForOf, GalleriaModule, TabsModule, TableModule, InputGroup, InputGroupAddon, Popover, Button, InputText, FormsModule, Toast, Dialog, ScrollTop, Fieldset, NgxDocViewerModule, NgxImageZoomModule, Carousel, Image, ProgressSpinner],
+    imports: [HeaderComponent, FooterComponent, NgForOf, GalleriaModule, TabsModule, TableModule, InputGroup, InputGroupAddon, Popover, Button, InputText, FormsModule, Toast, Dialog, ScrollTop, Fieldset, NgxDocViewerModule, NgxImageZoomModule, Carousel, Image, ProgressSpinner, InputNumber, ReactiveFormsModule],
   selector: 'app-details-product',
   standalone: true,
   styleUrl: './app.component.productDetails.css',
@@ -51,6 +56,7 @@ export class ProductDetailsComponent implements OnInit {
 
   @ViewChild('pdfViewer') pdfViewer!: ElementRef;
 
+  mediaUrl = environment.mediaUrl;
   panelOpenState: boolean = false;
   productId: any;
   images: any[] = [];
@@ -133,8 +139,16 @@ export class ProductDetailsComponent implements OnInit {
   productsToSelectForCompare: any[] = [];
   loading: boolean = false;
 
-  constructor(private route: ActivatedRoute, private router: Router, private messageService: MessageService, private productService: ProductService, public dialogService: DialogService,
-              private categoryService: CategoryService, private specsService: SpecificationsService, private productVisitedService: ProductVisitedService, private dataServices: DataService, private compareService: CompareService) {
+
+    user: any;
+    isAuthenticated = false;
+    credential: UserToken = new UserToken();
+    loginForm!: FormGroup;
+    loginError: any;
+
+
+  constructor(private route: ActivatedRoute, private router: Router, private messageService: MessageService, private productService: ProductService, public dialogService: DialogService, private userService: UserService, private cartService: CartService, private authService: SessionAuthService,
+              private categoryService: CategoryService, private specsService: SpecificationsService, private productVisitedService: ProductVisitedService, private dataServices: DataService, private compareService: CompareService, private formBuilder: FormBuilder) {
   }
 
     ngOnInit(): void {
@@ -147,8 +161,23 @@ export class ProductDetailsComponent implements OnInit {
 
       this.getProductDetails();
 
-      this.productsVisited = this.productVisitedService.getProductVisited();
+      this.productsVisited = this.productVisitedService.getRecent();
       console.log(this.productsVisited);
+
+        this.loginForm = this.formBuilder.group({
+            login: ['', [Validators.required, Validators.email]],
+            password: ['', [Validators.required, Validators.minLength(3)]]
+        });
+
+        this.authService.isAuthenticatedUser().subscribe(auth => {
+            this.isAuthenticated = auth;
+
+            if(this.isAuthenticated) {
+                this.authService.getCurrentUser().subscribe(data => {
+                    this.user = data;
+                });
+            }
+        });
 
     }
 
@@ -183,10 +212,57 @@ export class ProductDetailsComponent implements OnInit {
   }
 
 
-  showSuccess() {
-    // this.messageService.add({ severity: 'success', summary: 'Success', detail: 'Product added' });
-    this.visible = !this.visible;
-  }
+
+    addToCart(product: any) {
+
+        if(this.user && this.quantity > 0) {
+            console.log("you can add product in cart", product);
+
+            this.cartService.add(product, this.quantity);
+            this.messageService.add({ severity: 'info', summary: 'Product added to cart' });
+
+        } else if (this.user && this.quantity == 0) {
+            return;
+        } else {
+            this.visible = !this.visible;
+        }
+
+    }
+
+
+
+    login() {
+
+        console.log(this.credential);
+
+        this.credential.login = this.loginForm.get('login')?.value;
+        this.credential.password = this.loginForm.get('password')?.value;
+
+        console.log(this.credential);
+
+        if (this.loginForm.invalid) {
+            return;
+        }
+
+        this.userService.loginToGetToken(this.credential).subscribe({
+            next: (data) => {
+                this.user = data;
+                this.authService.loginUser(this.user);
+                this.visible = false;
+                this.router.navigate(['product']).then(() => {
+
+                });
+                this.messageService.add({ severity: 'info', summary: 'Confirmed', detail: "You're connected!" });
+
+            },
+            error: (err) => {
+
+                this.loginError = err.error?.message || 'Login failed. Please try again.';
+                console.error('Login error:', err);
+            }
+        });
+
+    }
 
 
   navigateTo(path:any): void {
@@ -203,7 +279,9 @@ export class ProductDetailsComponent implements OnInit {
 
          currentRoute += path;
 
-    this.router.navigate([currentRoute]).then();
+    this.router.navigate([currentRoute]).then(
+
+    );
   }
 
 
@@ -359,7 +437,8 @@ export class ProductDetailsComponent implements OnInit {
 
   viewFile(fileInfo: any) {
 
-    let filePath = "assets/" + fileInfo.path;
+    let filePath = this.mediaUrl + "/files/" + fileInfo.path;
+    console.log(filePath);
     this.sourceFile = new ProductFiles(fileInfo.type, fileInfo.name, filePath);
 
     this.showing = true;
@@ -368,8 +447,10 @@ export class ProductDetailsComponent implements OnInit {
 
   downloadFile(fileInfo: any) {
 
-    console.log(fileInfo);
-    this.dataServices.downloadFile(fileInfo).subscribe((blob) => {
+
+    let filePathDownload = this.mediaUrl + "/files/" + fileInfo.path;
+    console.log(filePathDownload);
+    this.dataServices.downloadFile(filePathDownload).subscribe((blob) => {
       const a = document.createElement('a');
       const objectUrl = URL.createObjectURL(blob);
       a.href = objectUrl;
@@ -385,6 +466,7 @@ export class ProductDetailsComponent implements OnInit {
       this.productsToSelectForCompare = [];
 
       for(let prod of this.productsVisited) {
+          console.log(prod);
         this.productsToSelectForCompare.push(prod);
       }
 
@@ -414,7 +496,7 @@ export class ProductDetailsComponent implements OnInit {
         let listSku: any[] = [];
 
         for(let prod of products) {
-           listSku.push(prod.sku);
+           listSku.push(prod.edp);
         }
 
         this.messageService.add({ severity: 'info', summary: 'Product Selected' });

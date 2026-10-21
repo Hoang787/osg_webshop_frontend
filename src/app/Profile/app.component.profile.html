@@ -1,0 +1,1372 @@
+
+
+
+
+
+<app-header></app-header>
+
+
+
+
+<div class="container">
+
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="sidebar col-lg-4 col-md-4 col-xs-2">
+            <div class="profile-card">
+                <img class="avatar" src="https://images.unsplash.com/photo-1600486913747-55e5470d6f40?w=200&h=200&fit=crop" alt="Lorine Hischke">
+                <p class="profile-name">{{profile?.name}}</p>
+
+                <!--   <div class="stat-row">
+                     <div class="stat">
+                       <div class="stat-icon">🛒</div>
+                       <div>
+                         <div class="stat-value">184</div>
+                         <div class="stat-label">Orders</div>
+                       </div>
+                     </div>
+                     <div class="stat">
+                       <div class="stat-icon">$</div>
+                       <div>
+                         <div class="stat-value">$12,378</div>
+                         <div class="stat-label">Spent</div>
+                       </div>
+                     </div>
+                   </div>
+                -->
+
+
+                <button class="edit-btn" (click)="logOut()">Log Out</button>
+            </div>
+
+
+        </div>
+
+        <div class="col-lg-8 col-md-8 col-xs-6">
+
+
+            <div class="details-section">
+                <span class="tab">👤 Details</span>
+
+                <hr class="details-divider">
+
+                <div class="row">
+
+
+                    <div class="col-lg-6 col-md-6 col-xs-3">
+
+                        <div class="detail-row">
+                            <span class="detail-label">Name:</span>
+                            <span class="detail-value">{{profile?.name}}</span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="detail-label">Phone:</span>
+                            <span class="detail-value">{{profile?.phone}}</span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="detail-label">Fax:</span>
+                            <span class="detail-value">{{profile?.fax}}</span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="detail-label">Email:</span>
+                            <span class="detail-value">{{profile?.email}}</span>
+                        </div>
+
+
+
+                    </div>
+
+
+
+                    <div class="col-lg-6 col-md-6 col-xs-3">
+
+                        <div class="detail-row">
+                            <span class="detail-label">Street:</span>
+                            <div class="street">
+                                <div class="" *ngFor="let addr of address?.street">{{addr}}</div>
+                            </div>
+                        </div>
+
+
+
+                        <div class="detail-row">
+                            <span class="detail-label">Postal Code:</span>
+                            <span class="detail-value">{{address?.zipCode}}</span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="detail-label">City:</span>
+                            <span class="detail-value">{{address?.city}}</span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="detail-label">Country:</span>
+                            <span class="detail-value">{{address?.country}}</span>
+                        </div>
+
+
+                        <div class="detail-row">
+                            <span class="detail-label"></span>
+                            <span class="detail-value"></span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- Main content -->
+<div class="main">
+
+
+    <div class="tabview-custom">
+
+
+        <div class="menusAccount">
+
+
+            <div class="flex align-items-center gap-2 option">
+
+                <button class="tab" [ngClass]="{'active': activeOption==='orders'}" (click)="getOrdersByUser(0, 'orders')">🔒 Orders</button>
+            </div>
+
+
+
+            <div class="flex align-items-center gap-2 option">
+
+                <button class="tab" [ngClass]="{'active': activeOption==='delivery'}" (click)="getDeliveriesByUser(0, 'delivery')">🔒 Delivery</button>
+            </div>
+
+
+
+            <div class="flex align-items-center gap-2 option">
+
+                <button class="tab" [ngClass]="{'active': activeOption==='discounts'}" (click)="getDiscountByUser(0, 'discounts')" >🔒 Discounts</button>
+            </div>
+
+
+
+            <div class="flex align-items-center gap-2 option">
+
+                <button class="tab" [ngClass]="{'active': activeOption==='invoices'}" (click)="getInvoicesByUser(0, 'invoices')">🔒 Invoices</button>
+            </div>
+
+
+
+            <div class="flex align-items-center gap-2 option">
+
+                <button class="tab" [ngClass]="{'active': activeOption==='backorders'}" (click)="getBackOrdersByUser(0, 'backorders')">🔒 BackOrders</button>
+            </div>
+
+
+            <div class="flex align-items-center gap-2 option">
+
+                <button class="tab" [ngClass]="{'active': activeOption==='offers'}" (click)="getOffersByUser(0, 'offers')">🔒 Offers</button>
+            </div>
+
+
+            <div class="flex align-items-center gap-2 option">
+
+                <button class="tab" [ngClass]="{'active': activeOption==='consignment'}" (click)="getConsignment(0, 'consignment')">🔒 Consignments Stock</button>
+            </div>
+
+
+            <div class="flex align-items-center gap-2 option">
+
+                <button class="tab" [ngClass]="{'active': activeOption==='address'}" (click)="getCustomerAddress(0, 'address')">🔒 Shipping/Billing Address</button>
+            </div>
+
+
+
+            <div class="flex align-items-center gap-2 option">
+
+                <button class="tab">🔒 Wish List</button>
+            </div>
+
+        </div>
+
+
+
+        <div class="card menusMobile flex justify-content-center">
+            <p-panelMenu [model]="menuMobile" styleClass="w-full md:w-20rem"></p-panelMenu>
+        </div>
+
+
+
+
+
+
+        <hr>
+
+        <div class="dateSelected" *ngIf="value != 7 && value != 6 && value != 2">
+
+            <div class="calendar">
+                <p-floatLabel>
+                    <p-datePicker
+
+                            [(ngModel)]="dateFrom"
+                            dateFormat="dd/mm/yy"
+                            inputId="birth_date"
+                            (onSelect)="datePickedFromPicker($event)" (onInput)="dateEnteredManually($event)"
+                            [maxDate]="dateTo">
+
+                    </p-datePicker>
+                    <label for="birth_date">Date From</label>
+                </p-floatLabel>
+            </div>
+
+
+            <div class="calendar">
+                <p-floatLabel>
+                    <p-date-picker
+                            [(ngModel)]="dateTo"
+                            dateFormat="dd/mm/yy"
+                            inputId="birth_date"
+                            [maxDate]="maxDate"
+                            [minDate]="dateFrom"
+                            (onSelect)="datePickedFromPicker($event)" (onInput)="dateEnteredManually($event)">
+                    </p-date-picker>
+                    <label for="birth_date">Date To</label>
+                </p-floatLabel>
+            </div>
+
+        </div>
+
+        <div class="progressbar flex justify-center" *ngIf="loading">
+            <p-progress-spinner strokeWidth="8" fill="transparent" animationDuration="1s" [style]="{ width: '50px', height: '50px' }" />
+        </div>
+
+
+        <div *ngIf="value == 0">
+            <div class="orders-card">
+                <div class="orders-header">
+
+                    <input class="search-input" type="text" placeholder="Search by order number" (input)="searchOrder($event)">
+
+                    <div class="exportFiles" *ngIf="orders?.length > 0">
+                        <div class="fileType">
+                            <img src="assets/img/csv-file.png" alt="" (click)="exportFileByType('csv', value)"/>
+                        </div>
+                        <div class="fileType">
+                            <img src="assets/img/xls-file.png" alt="" (click)="exportFileByType('xls', value)"/>
+                        </div>
+                        <div class="fileType">
+                            <img src="assets/img/xml-file.png" alt="" (click)="exportFileByType('xml', value)"/>
+                        </div>
+                    </div>
+                </div>
+
+                <p-table #dtOrder
+                         [value]="orders"
+                         [paginator]="true"
+                         [rows]="15"
+                         [rowsPerPageOptions]="[15, 20]">
+
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th pSortableColumn="order_number">
+                                Order Number
+                                <p-sortIcon field="order_number"/>
+                            </th>
+                            <th>Order Ref</th>
+                            <th pSortableColumn="date">
+                                Date
+                                <p-sortIcon field="date"/>
+                            </th>
+                            <th>Status</th>
+                            <th pSortableColumn="hvat_amount">
+                                Total VAT excl
+                                <p-sortIcon field="hvat_amount"/>
+                            </th>
+                            <th pSortableColumn="total_amount">
+                                Total VAT incl
+                                <p-sortIcon field="total_amount"/>
+                            </th>
+                            <th>PDF</th>
+                        </tr>
+                    </ng-template>
+
+                    <ng-template pTemplate="body" let-order>
+                        <tr>
+                            <td><a class="order-link" (click)="getOrderInfo(order)">{{order.order_number}}</a></td>
+                            <td>{{order.customer_ref}}</td>
+                            <td>{{order.date | date: 'dd/MM/yyyy'}}</td>
+                            <td>{{order.status}}</td>
+                            <td>{{order.hvat_amount}}</td>
+                            <td>{{order.total_amount}}</td>
+                            <td class="pdfFile"><img (click)="downloadPDF(order, 'order')" src="assets/img/pdf.png" alt=""></td>
+                        </tr>
+                    </ng-template>
+
+                </p-table>
+            </div>
+
+        </div>
+
+
+        <div *ngIf="value == 1">
+
+            <div class="orders-card">
+                <div class="orders-header">
+
+                    <input class="search-input" type="text" placeholder="Search by document number" (input)="searchDelivery($event)">
+
+                    <div class="exportFiles" *ngIf="deliveries?.length > 0">
+                        <div class="fileType">
+                            <img src="assets/img/csv-file.png" alt="" (click)="exportFileByType('csv', value)"/>
+                        </div>
+                        <div class="fileType">
+                            <img src="assets/img/xls-file.png" alt="" (click)="exportFileByType('xls', value)"/>
+                        </div>
+                        <div class="fileType">
+                            <img src="assets/img/xml-file.png" alt="" (click)="exportFileByType('xml', value)"/>
+                        </div>
+                    </div>
+                </div>
+
+                <p-table class="delivery"
+                         #dtShipment
+                         [value]="deliveries"
+                         [paginator]="true"
+                         [rows]="15"
+                         [rowsPerPageOptions]="[15, 20]">
+
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th pSortableColumn="shipment_number">
+                                Document Number
+                                <p-sortIcon field="shipment_number"/>
+                            </th>
+                            <th pSortableColumn="order_reference">
+                                Order Reference
+                                <p-sortIcon field="order_reference"/>
+                            </th>
+                            <th>Order Ref Number</th>
+                            <th>Invoice Number</th>
+                            <th pSortableColumn="date">
+                                Date
+                                <p-sortIcon field="date"/>
+                            </th>
+                            <th>Status</th>
+                            <th>Package</th>
+                            <th>PDF</th>
+                        </tr>
+                    </ng-template>
+
+                    <ng-template pTemplate="body" let-deliv>
+                        <tr>
+                            <td>{{deliv.shipment_number}}</td>
+                            <td>{{deliv.order_reference}}</td>
+                            <td><a class="order-link" (click)="getOrderInfo(deliv.orders[0])">{{deliv.orders[0].order_number}}</a></td>
+                            <td><a class="order-link" (click)="getInvoiceInfo(deliv.invoices[0])">{{deliv.invoices[0]?.invoice_number}}</a></td>
+                            <td>{{deliv.date | date: 'dd/MM/yyyy'}}</td>
+                            <td>{{deliv.status}}</td>
+                            <td><a class="order-link" href="{{deliv.packages[0]?.url}}">{{deliv.packages[0]?.info}}</a></td>
+                            <td class="pdfFile"><img src="assets/img/pdf.png" alt="" (click)="downloadPDF(deliv, 'shipment')"></td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+
+            </div>
+
+        </div>
+
+
+        <div *ngIf="value == 2">
+
+            <div class="orders-card">
+                <div class="orders-header">
+
+                    <input class="search-input" type="text" placeholder="Search product name/category" (input)="searchDiscount($event)">
+
+                </div>
+
+                <p-table   #dtDiscount
+                           [value]="discounts">
+
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th pSortableColumn="item.description">
+                                Product Name
+                                <p-sortIcon field="item.description"/>
+                            </th>
+                            <th>Product Category</th>
+                            <th pSortableColumn="discount">
+                                Discount 1
+                                <p-sortIcon field="discount"/>
+                            </th>
+                            <th pSortableColumn="discount">
+                                Discount 2
+                                <p-sortIcon field="discount"/>
+                            </th>
+                            <th pSortableColumn="discount">
+                                Break Value Qty
+                                <p-sortIcon field="discount"/>
+                            </th>
+                            <th pSortableColumn="valid_from">
+                                Valid From
+                                <p-sortIcon field="valid_from"/>
+                            </th>
+                            <th pSortableColumn="valid_to">
+                                Valid Until
+                                <p-sortIcon field="valid_to"/>
+                            </th>
+                        </tr>
+                    </ng-template>
+
+                    <ng-template pTemplate="body" let-disc>
+                        <tr>
+                            <td>{{disc.item?.description}}</td>
+                            <td>{{disc.product_category?.product_category}}</td>
+                            <td>{{disc.discount1}}</td>
+                            <td>{{disc.discount2}}</td>
+                            <td>{{disc.break_value}}</td>
+                            <td>{{disc.valid_from | date: 'dd/MM/yyyy'}}</td>
+                            <td>{{disc.valid_to | date: 'dd/MM/yyyy'}}</td>
+                        </tr>
+                    </ng-template>
+
+                </p-table>
+            </div>
+
+
+            <p-paginator (onPageChange)="onPageChange($event, value)" [rows]="rows" [totalRecords]="totalRecords" />
+
+        </div>
+
+
+        <div *ngIf="value == 3">
+
+            <div class="orders-card">
+                <div class="orders-header">
+
+                    <input class="search-input" type="text" placeholder="Search by invoice number" (input)="searchInvoice($event)">
+
+                    <div class="exportFiles" *ngIf="invoices?.length > 0">
+                        <div class="fileType">
+                            <img src="assets/img/csv-file.png" alt="" (click)="exportFileByType('csv', value)"/>
+                        </div>
+                        <div class="fileType">
+                            <img src="assets/img/xls-file.png" alt="" (click)="exportFileByType('xls', value)"/>
+                        </div>
+                        <div class="fileType">
+                            <img src="assets/img/xml-file.png" alt="" (click)="exportFileByType('xml', value)"/>
+                        </div>
+                    </div>
+                </div>
+
+                <p-table   #dtInvoice
+                           [value]="invoices"
+                           [paginator]="true"
+                           [rows]="15"
+                           [rowsPerPageOptions]="[15, 20]">
+
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th pSortableColumn="invoice_number">
+                                Invoice Number
+                                <p-sortIcon field="invoice_number"/>
+                            </th>
+                            <th pSortableColumn="date">
+                                Date
+                                <p-sortIcon field="date"/>
+                            </th>
+                            <th pSortableColumn="total_base_amount">
+                                Total VAT excl
+                                <p-sortIcon field="total_base_amount"/>
+                            </th>
+                            <th pSortableColumn="total_amount">
+                                Total VAT incl
+                                <p-sortIcon field="total_amount"/>
+                            </th>
+                            <th>Status</th>
+                            <th>PDF</th>
+                        </tr>
+                    </ng-template>
+
+                    <ng-template pTemplate="body" let-inv>
+                        <tr>
+                            <td><a class="order-link" (click)="getInvoiceInfo(inv)">{{inv.invoice_number}}</a></td>
+                            <td>{{inv.date | date: 'dd/MM/yyyy'}}</td>
+                            <td>{{inv.total_base_amount}}</td>
+                            <td>{{inv.total_amount}}</td>
+                            <td>{{inv.status}}</td>
+                            <td class="pdfFile"><img src="assets/img/pdf.png" alt="" (click)="downloadPDF(inv, 'invoice')"></td>
+                        </tr>
+                    </ng-template>
+
+                </p-table>
+            </div>
+
+        </div>
+
+
+        <div *ngIf="value == 4">
+
+            <div class="orders-card">
+                <div class="orders-header">
+
+                    <input class="search-input" type="text" placeholder="Search by order number" (input)="searchBackOrder($event)">
+
+                    <div class="exportFiles" *ngIf="backOrders?.length > 0">
+                        <div class="fileType">
+                            <img src="assets/img/csv-file.png" alt="" (click)="exportFileByType('csv', value)"/>
+                        </div>
+                        <div class="fileType">
+                            <img src="assets/img/xls-file.png" alt="" (click)="exportFileByType('xls', value)"/>
+                        </div>
+                        <div class="fileType">
+                            <img src="assets/img/xml-file.png" alt="" (click)="exportFileByType('xml', value)"/>
+                        </div>
+                    </div>
+                </div>
+
+                <p-table   #dtBackOrder
+                           [value]="backOrders">
+
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th pSortableColumn="order.order_number">
+                                Order Number
+                                <p-sortIcon field="order.order_number"/>
+                            </th>
+                            <th>Line</th>
+                            <th pSortableColumn="line.item_id">
+                                Item Ref
+                                <p-sortIcon field="line.item_id"/>
+                            </th>
+                            <th>Description</th>
+                            <th pSortableColumn="line.qty_ordered">
+                                Qty Ordered
+                                <p-sortIcon field="line.qty_ordered"/>
+                            </th>
+                            <th pSortableColumn="line.qty_delivered">
+                                Qty Delivered
+                                <p-sortIcon field="line.qty_delivered"/>
+                            </th>
+                            <th pSortableColumn="line.qty_reserved">
+                                Qty Reserved
+                                <p-sortIcon field="line.qty_reserved"/>
+                            </th>
+                            <th pSortableColumn="line.date_promised">
+                                Date Promised
+                                <p-sortIcon field="line.date_promised"/>
+                            </th>
+                            <th pSortableColumn="line.date_promised_web">
+                                Date Previous Promised
+                                <p-sortIcon field="line.date_promised_web"/>
+                            </th>
+                            <th>Call Off</th>
+                        </tr>
+                    </ng-template>
+
+
+                    <ng-template pTemplate="body" let-backOrder>
+                        <tr>
+
+                            <td>{{backOrder.order.customer_ref}}</td>
+                            <td>{{backOrder.line.line}}</td>
+                            <td>{{backOrder.line.item_id}}</td>
+                            <td>{{backOrder.line.item_full.description}}</td>
+                            <td>{{backOrder.line.qty_ordered}}</td>
+                            <td>{{backOrder.line.qty_delivered}}</td>
+                            <td>{{backOrder.line.qty_reserved}}</td>
+                            <td>{{backOrder.line.date_promised | date: 'dd/MM/yyyy'}}</td>
+                            <td>{{backOrder.line.date_promised_web | date: 'dd/MM/yyyy'}}</td>
+                            <td>{{backOrder.line.calloff}}</td>
+
+                        </tr>
+                    </ng-template>
+
+                </p-table>
+            </div>
+
+            <p-paginator (onPageChange)="onPageChange($event, value)" [rows]="rows" [totalRecords]="totalRecords" />
+
+        </div>
+
+
+        <div *ngIf="value == 5">
+
+            <div class="orders-card">
+                <div class="orders-header">
+
+                    <input class="search-input" type="text" placeholder="Search by quotation number" (input)="searchOffer($event)">
+
+                    <div class="exportFiles" *ngIf="offers?.length > 0">
+                        <div class="fileType">
+                            <img src="assets/img/csv-file.png" alt="" (click)="exportFileByType('csv', value)"/>
+                        </div>
+                        <div class="fileType">
+                            <img src="assets/img/xls-file.png" alt="" (click)="exportFileByType('xls', value)"/>
+                        </div>
+                        <div class="fileType">
+                            <img src="assets/img/xml-file.png" alt="" (click)="exportFileByType('xml', value)"/>
+                        </div>
+                    </div>
+                </div>
+
+                <p-table   #dtOffer
+                           [value]="offers">
+
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th pSortableColumn="order_number">
+                                Quotation Nr
+                                <p-sortIcon field="order_number"/>
+                            </th>
+                            <th pSortableColumn="order_number">
+                                Quotation Ref Nr
+                                <p-sortIcon field="order_number"/>
+                            </th>
+                            <th pSortableColumn="date">
+                                Date
+                                <p-sortIcon field="date"/>
+                            </th>
+                            <th>Status</th>
+                            <th>Valid Until</th>
+                            <th pSortableColumn="hvat_amount">
+                                Total VAT excl
+                                <p-sortIcon field="hvat_amount"/>
+                            </th>
+                            <th pSortableColumn="total_amount">
+                                Total VAT incl
+                                <p-sortIcon field="total_amount"/>
+                            </th>
+                            <th>PDF</th>
+                        </tr>
+                    </ng-template>
+
+                    <ng-template pTemplate="body" let-offer>
+                        <tr>
+                            <td><a class="order-link" href="/profile">{{offer.order_number}}</a></td>
+                            <td>{{offer.order_id}}</td>
+                            <td>{{offer.date | date: 'dd/MM/yyyy'}}</td>
+                            <td>{{offer.status}}</td>
+                            <td></td>
+                            <td>{{offer.hvat_amount}}</td>
+                            <td>{{offer.total_amount}}</td>
+                            <td class="pdfFile"><img src="assets/img/pdf.png" alt="" (click)="downloadPDF(offer, 'offer')"></td>
+                        </tr>
+
+                    </ng-template>
+
+                </p-table>
+            </div>
+
+            <p-paginator (onPageChange)="onPageChange($event, value)" [rows]="rows" [totalRecords]="totalRecords" />
+
+        </div>
+
+
+        <div *ngIf="value == 6">
+
+            <div class="orders-card">
+                <div class="orders-header">
+
+                    <input class="search-input" type="text" placeholder="Search by product category" (input)="searchConsignmentStock($event)">
+
+                </div>
+
+                <p-table
+                        [value]="productsStock"
+                        [paginator]="true"
+                        [rows]="15"
+                        [rowsPerPageOptions]="[15, 20]">>
+
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th pSortableColumn="customer_name">
+                                Customer Name
+                                <p-sortIcon field="customer_name"/>
+                            </th>
+                            <th pSortableColumn="product_id">
+                                Product Sku
+                                <p-sortIcon field="product_id"/>
+                            </th>
+                            <th>Product Name</th>
+                            <th pSortableColumn="product_category_name">
+                                Product Category
+                                <p-sortIcon field="product_category_name"/>
+                            </th>
+                            <th pSortableColumn="quantity">
+                                Quantity
+                                <p-sortIcon field="quantity"/>
+                            </th>
+                            <th>Warehouse Name</th>
+                        </tr>
+                    </ng-template>
+
+
+                    <ng-template pTemplate="body" let-stock>
+                        <tr>
+                            <td><a class="order-link" href="/profile">{{consignmentStock.customer?.customer_name}}</a></td>
+                            <td>{{stock.product_id}}</td>
+                            <td>{{stock.product_info?.gen?.product_name}}</td>
+                            <td>{{stock.product_info?.gen?.product_category_name}}</td>
+                            <td>{{stock.stocks[0]?.quantity}}</td>
+                            <td>{{stock.stocks[0]?.warehouse_name}}</td>
+                        </tr>
+
+                    </ng-template>
+
+                </p-table>
+            </div>
+
+        </div>
+
+
+        <div *ngIf="value == 7">
+
+
+            <section class="features-area">
+
+                <div class="customerAddress container">
+
+                    <div class="col-lg-6 col-md-6">
+                        <div class="single-feature">
+
+                            <div class="billingAddress">
+                                <h5>Standard Billing Address</h5>
+                                <p>{{addressCust.invoicing_addresses[0]?.address.street[0]}}</p>
+                                <p>{{addressCust.invoicing_addresses[0]?.address.city}}</p>
+                                <p>{{addressCust.invoicing_addresses[0]?.address.zipCode}} {{addressCust.invoicing_addresses[0]?.address.country}}</p>
+
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6 col-md-6">
+                        <div class="single-feature">
+
+                            <div class="shippingAddress">
+                                <h5>Standard Shipping Address</h5>
+                                <p>{{addressCust.address?.street[0]}}</p>
+                                <p>{{addressCust.address?.city}}</p>
+                                <p>{{addressCust.address?.zipCode}} {{addressCust.address?.country}}</p>
+
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+
+
+            <div class="orders-card">
+                <div class="orders-header">
+                    <div class="titleAddress">
+
+                        <button pButton size="small" class="addr-btn" icon="pi pi-upload" (click)="openAddressForm()">Shipping/Billing Address </button>
+                    </div>
+                    <input class="search-input" type="text" placeholder="Search by company name" (input)="searchAddress($event)"/>
+                </div>
+
+                <p-table
+                        [value]="listAddress"
+                        [paginator]="true"
+                        [rows]="15"
+                        [rowsPerPageOptions]="[15, 20]">
+
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th>Company</th>
+                            <th>Name</th>
+                            <th>Street</th>
+                            <th>City</th>
+                            <th>Zipcode</th>
+                            <th>Country</th>
+                            <th></th>
+                        </tr>
+                    </ng-template>
+
+                    <ng-template pTemplate="body" let-addr>
+                        <tr>
+                            <td>{{addr.name2}}</td>
+                            <td>{{addr.name}}</td>
+                            <td>{{addr.address.street[0]}}</td>
+                            <td>{{addr.address.city}}</td>
+                            <td>{{addr.address.zipCode}}</td>
+                            <td>{{addr.address.country}}</td>
+                            <td class="linkAddress"><button (click)="modifyAddress(addr)">Edit</button>/<button (click)="confirmDelete(addr)">Delete</button></td>
+                        </tr>
+
+                    </ng-template>
+
+                </p-table>
+
+                <p-toast></p-toast>
+                <p-confirmDialog></p-confirmDialog>
+
+            </div>
+        </div>
+
+
+        <div *ngIf="value == 8">
+
+            <div class="orders-card">
+                <div class="orders-header">
+                    <p class="orders-title">Notifications</p>
+                    <input class="search-input" type="text" placeholder="Search order">
+                </div>
+
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ORDER</th>
+                        <th>DATE</th>
+                        <th>STATUS</th>
+                        <th>SPENT</th>
+                        <th>ACTIONS</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td><a class="order-link" href="#">#9957</a></td>
+                        <td>Nov 29, 2022</td>
+                        <td><span class="status-pill status-out">Out for delivery</span></td>
+                        <td>$59.28</td>
+                        <td><span class="actions-dots">⋮</span></td>
+                    </tr>
+                    <tr>
+                        <td><a class="order-link" href="#">#9941</a></td>
+                        <td>Jun 20, 2022</td>
+                        <td><span class="status-pill status-pickup">Ready to Pickup</span></td>
+                        <td>$333.83</td>
+                        <td><span class="actions-dots">⋮</span></td>
+                    </tr>
+                    <tr>
+                        <td><a class="order-link" href="#">#9885</a></td>
+                        <td>Sep 11, 2022</td>
+                        <td><span class="status-pill status-delivered">Delivered</span></td>
+                        <td>$62.71</td>
+                        <td><span class="actions-dots">⋮</span></td>
+                    </tr>
+                    <tr>
+                        <td><a class="order-link" href="#">#9879</a></td>
+                        <td>Dec 23, 2022</td>
+                        <td><span class="status-pill status-dispatched">Dispatched</span></td>
+                        <td>$100.18</td>
+                        <td><span class="actions-dots">⋮</span></td>
+                    </tr>
+                    <tr>
+                        <td><a class="order-link" href="#">#9877</a></td>
+                        <td>Nov 1, 2022</td>
+                        <td><span class="status-pill status-delivered">Delivered</span></td>
+                        <td>$67.26</td>
+                        <td><span class="actions-dots">⋮</span></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+
+        <p-dialog header="Add/Modify Address"  [maximizable]="true" [modal]="true" [(visible)]="visible" [style]="{ width: '50rem' }">
+
+            <hr>
+            <div class="formAddress">
+                <form [formGroup]="addressForm" (ngSubmit)="createModifyAddress()" class="address-form">
+                    <div class="row gy-4">
+
+                        <div class="col-md-12">
+                            <label for="company" class="pb-2 labelName">Address Name</label>
+                            <input type="text"  formControlName="addressName" id="addressName" class="form-control" required="">
+                        </div>
+
+                        <div class="col-md-12">
+                            <label for="name" class="pb-2 labelName">Company</label>
+                            <input type="text" class="form-control" formControlName="companyName" id="companyName" required="">
+                        </div>
+
+                        <div class="col-md-12">
+                            <label for="email" class="pb-2 labelName">Address line 1</label>
+                            <input type="text" formControlName="street1" id="street1" class="form-control" required="">
+                        </div>
+
+                        <div class="col-md-12">
+                            <label for="telephone" class="pb-2 labelName">Address line 2</label>
+                            <input type="text" class="form-control"  formControlName="street2" id="street2" required="">
+                        </div>
+
+                        <div class="col-md-12">
+                            <label for="email" class="pb-2 labelName">Address line 3</label>
+                            <input type="text"  formControlName="street3" id="street3" class="form-control" required="">
+                        </div>
+
+                        <div class="col-md-12">
+                            <label for="email" class="pb-2 labelName">Zip</label>
+                            <input type="text"  formControlName="zipCode" id="zipCode" class="form-control" required="">
+                        </div>
+
+                        <div class="col-md-12">
+                            <label for="telephone" class="pb-2 labelName">City</label>
+                            <input type="text" class="form-control"  formControlName="city" id="city" required="">
+                        </div>
+
+
+                        <div class="col-md-12">
+                            <label for="country" class="pb-2 labelName">Country</label>
+                            <select class="form-select" formControlName="country" id="country" required>
+                                <option value="" disabled>Select a country</option>
+                                @for (c of countries; track c.id) {
+                                    <option [value]="c.countryCode">{{ c.countryName }}</option>
+                                }
+                            </select>
+                        </div>
+
+
+
+
+                        <div class="col-md-12 text-center containerSubmit">
+                            <p-button type="submit" class="btnSubmit">Save Address</p-button>
+                        </div>
+
+                    </div>
+                </form>
+            </div>
+
+        </p-dialog>
+
+    </div>
+</div>
+
+
+<p-dialog
+        [modal]="true"
+        [(visible)]="visibleInfo"
+        [position]="position"
+        [breakpoints]="{ '1199px': '75vw', '575px': '90vw' }"
+        [maximizable]="true">
+
+
+    <div *ngIf="value == 0">
+
+        <div class="orders-card">
+            <div class="orders-header">
+                <p class="orders-title">Order Details</p>
+
+            </div>
+
+            <table>
+
+                <thead>
+
+                <tr>
+                    <th>
+                        Order Number
+                    </th>
+                    <th>Order Ref</th>
+                    <th>
+                        Date
+                    </th>
+                    <th>Status</th>
+                    <th>
+                        Total VAT excl
+                    </th>
+                    <th>
+                        Total VAT incl
+                    </th>
+                </tr>
+
+                </thead>
+
+                <tbody>
+
+                <tr>
+                    <td>{{orderInfo?.order_number}}</td>
+                    <td>{{orderInfo?.customer_ref}}</td>
+                    <td>{{orderInfo?.date | date: 'dd/MM/yyyy'}}</td>
+                    <td>{{orderInfo?.status}}</td>
+                    <td>{{orderInfo?.hvat_amount}}</td>
+                    <td>{{orderInfo?.total_amount}}</td>
+                </tr>
+
+                </tbody>
+
+            </table>
+        </div>
+
+
+        <div class="detailsOrder">
+
+            <div class="orders-card">
+                <div class="orders-header">
+
+                </div>
+
+                <table>
+
+                    <thead>
+                    <tr>
+                        <th>Line</th>
+                        <th>Description</th>
+                        <th>
+                            Qty Ordered
+                        </th>
+                        <th>
+                            Qty Delivered
+                        </th>
+                        <th>
+                            Qty Reserved
+                        </th>
+                        <th>
+                            Unit Price
+                        </th>
+                        <th>
+                            Total
+                        </th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    <tr *ngFor="let lineInfo of orderInfo?.lines">
+                        <td>{{lineInfo?.line}}</td>
+                        <td>{{lineInfo?.item_full.description}}</td>
+                        <td>{{lineInfo?.qty_ordered}}</td>
+                        <td>{{lineInfo?.qty_delivered}}</td>
+                        <td>{{lineInfo?.qty_reserved}}</td>
+                        <td>{{lineInfo?.unit_price}}</td>
+                        <td>{{lineInfo?.total}}</td>
+                    </tr>
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- Invoice Details -->
+
+    <div *ngIf="value == 1">
+
+        <div *ngIf="checkInfo == 2">
+            <div class="orders-card">
+                <div class="orders-header">
+                    <p class="orders-title">Invoice Details</p>
+
+                </div>
+
+                <table>
+
+                    <thead>
+
+                    <tr>
+                        <th>
+                            Document Nr
+                        </th>
+                        <th>Date</th>
+                        <th>
+                            Total VAT excl
+                        </th>
+                        <th>
+                            Total VAT incl
+                        </th>
+                    </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                    <tr>
+                        <td>{{invoiceInfo?.invoice_number}}</td>
+                        <td>{{invoiceInfo?.date | date: 'dd/MM/yyyy'}}</td>
+                        <td>{{invoiceInfo?.total_base_amount}}</td>
+                        <td>{{invoiceInfo?.total_amount}}</td>
+                    </tr>
+
+                    </tbody>
+
+                </table>
+            </div>
+
+
+            <div class="detailsOrder">
+
+                <div class="orders-card">
+                    <div class="orders-header">
+
+                    </div>
+
+                    <table>
+
+                        <thead>
+                        <tr>
+
+                            <th>Line</th>
+                            <th>Description</th>
+                            <th>
+                                Qty Ordered
+                            </th>
+                            <th>
+                                Unit Price
+                            </th>
+                            <th>
+                                Total
+                            </th>
+                            <th>
+                                Order Ref
+                            </th>
+
+                        </tr>
+                        </thead>
+
+                        <tbody>
+
+                        <tr *ngFor="let lineInfo of invoiceInfo?.lines">
+                            <td>{{lineInfo?.line}}</td>
+                            <td>{{lineInfo?.item.description}}</td>
+                            <td>{{lineInfo?.qty_invoiced}}</td>
+                            <td>{{lineInfo?.price_net}}</td>
+                            <td>{{lineInfo?.amount}}</td>
+                            <td>{{lineInfo?.order?.order_number}}</td>
+                        </tr>
+
+                        </tbody>
+
+                    </table>
+                </div>
+
+            </div>
+
+            <div class="addressBilling">
+                <h5>Invoice address</h5>
+                <div>{{addressBilling.street[0]}}</div>
+                <div>{{addressBilling.city}}</div>
+                <div>{{addressBilling.zipCode}}</div>
+                <div>{{addressBilling.country}}</div>
+            </div>
+
+
+        </div>
+
+
+        <div *ngIf="checkInfo == 0">
+            <div class="orders-card">
+                <div class="orders-header">
+                    <p class="orders-title">Order Details</p>
+
+                </div>
+
+                <table>
+
+                    <thead>
+
+                    <tr>
+                        <th>
+                            Order Number
+                        </th>
+                        <th>Order Ref</th>
+                        <th>
+                            Date
+                        </th>
+                        <th>Status</th>
+                        <th>
+                            Total VAT excl
+                        </th>
+                        <th>
+                            Total VAT incl
+                        </th>
+                    </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                    <tr>
+                        <td>{{orderInfo?.order_number}}</td>
+                        <td>{{orderInfo?.customer_ref}}</td>
+                        <td>{{orderInfo?.date | date: 'dd/MM/yyyy'}}</td>
+                        <td>{{orderInfo?.status}}</td>
+                        <td>{{orderInfo?.hvat_amount}}</td>
+                        <td>{{orderInfo?.total_amount}}</td>
+                    </tr>
+
+                    </tbody>
+
+                </table>
+            </div>
+
+
+            <div class="detailsOrder">
+
+                <div class="orders-card">
+                    <div class="orders-header">
+
+                    </div>
+
+                    <table>
+
+                        <thead>
+                        <tr>
+                            <th>Line</th>
+                            <th>Description</th>
+                            <th>
+                                Qty Ordered
+                            </th>
+                            <th>
+                                Qty Delivered
+                            </th>
+                            <th>
+                                Qty Reserved
+                            </th>
+                            <th>
+                                Unit Price
+                            </th>
+                            <th>
+                                Total
+                            </th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+                        <tr *ngFor="let lineInfo of orderInfo?.lines">
+                            <td>{{lineInfo?.line}}</td>
+                            <td>{{lineInfo?.item_full.description}}</td>
+                            <td>{{lineInfo?.qty_ordered}}</td>
+                            <td>{{lineInfo?.qty_delivered}}</td>
+                            <td>{{lineInfo?.qty_reserved}}</td>
+                            <td>{{lineInfo?.unit_price}}</td>
+                            <td>{{lineInfo?.total}}</td>
+                        </tr>
+                        </tbody>
+
+                    </table>
+                </div>
+
+            </div>
+        </div>
+
+
+    </div>
+
+    <!-- Invoice Details Fin -->
+
+
+    <div *ngIf="value == 3">
+
+        <div *ngIf="checkInfo == 2">
+            <div class="orders-card">
+                <div class="orders-header">
+                    <p class="orders-title">Invoice Details</p>
+
+                </div>
+
+                <table>
+
+                    <thead>
+
+                    <tr>
+                        <th>
+                            Document Nr
+                        </th>
+                        <th>Date</th>
+                        <th>
+                            Total VAT excl
+                        </th>
+                        <th>
+                            Total VAT incl
+                        </th>
+                    </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                    <tr>
+                        <td>{{invoiceInfo?.invoice_number}}</td>
+                        <td>{{invoiceInfo?.date | date: 'dd/MM/yyyy'}}</td>
+                        <td>{{invoiceInfo?.total_base_amount}}</td>
+                        <td>{{invoiceInfo?.total_amount}}</td>
+                    </tr>
+
+                    </tbody>
+
+                </table>
+            </div>
+
+
+            <div class="detailsOrder">
+
+                <div class="orders-card">
+                    <div class="orders-header">
+
+                    </div>
+
+                    <table>
+
+                        <thead>
+                        <tr>
+
+                            <th>Line</th>
+                            <th>Description</th>
+                            <th>
+                                Qty Ordered
+                            </th>
+                            <th>
+                                Unit Price
+                            </th>
+                            <th>
+                                Total
+                            </th>
+                            <th>
+                                Order Ref
+                            </th>
+
+                        </tr>
+                        </thead>
+
+                        <tbody>
+
+                        <tr *ngFor="let lineInfo of invoiceInfo?.lines">
+                            <td>{{lineInfo?.line}}</td>
+                            <td>{{lineInfo?.item.description}}</td>
+                            <td>{{lineInfo?.qty_invoiced}}</td>
+                            <td>{{lineInfo?.price_net}}</td>
+                            <td>{{lineInfo?.amount}}</td>
+                            <td>{{lineInfo?.order?.order_number}}</td>
+                        </tr>
+
+                        </tbody>
+
+                    </table>
+                </div>
+
+            </div>
+
+            <div class="addressBilling">
+                <h5>Invoice address</h5>
+                <div>{{addressBilling.street[0]}}</div>
+                <div>{{addressBilling.city}}</div>
+                <div>{{addressBilling.zipCode}}</div>
+                <div>{{addressBilling.country}}</div>
+            </div>
+
+        </div>
+    </div>
+
+
+
+</p-dialog>
+
+
+
+<app-footer></app-footer>

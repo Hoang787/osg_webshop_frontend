@@ -9,7 +9,6 @@ import {FooterComponent} from '../Pages/app.component.footer';
 import {DataService} from '../Services/DataService';
 import {MenuItem} from 'primeng/api';
 import {Menu} from 'primeng/menu';
-import {Badge} from 'primeng/badge';
 import {Router} from '@angular/router';
 import {ScrollTop} from 'primeng/scrolltop';
 import {PanelMenu} from 'primeng/panelmenu';
@@ -159,7 +158,11 @@ export class CatalogComponent implements OnInit {
           {
             label: 'Gauges',
             routerLink: ''
-          }
+          },
+            {
+                label: 'Cold Forming',
+                routerLink: ''
+            }
         ]
       },
       {

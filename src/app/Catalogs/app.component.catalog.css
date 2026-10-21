@@ -52,15 +52,21 @@ p-panel img {
 
 .panelPDF {
   position: absolute;
-  width: 90vw;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  width: 70vw;
   background-color: grey;
   padding-bottom: 2rem;
 }
 
 .panelVideo {
   position: absolute;
+    display: flex;
+    justify-content: center;
+    align-items: center;
   margin-right: 10rem;
-  width: 90vw;
+  width: 70vw;
 }
 
 .card {

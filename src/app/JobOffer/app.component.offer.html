@@ -1,0 +1,75 @@
+
+
+<app-header></app-header>
+
+
+<div class="container offer">
+
+  <nav class="breadcrumb">
+    <a href="#">Home screen</a>
+    <span class="sep">&rsaquo;</span>
+    <a href="#">Vacancies</a>
+    <span class="sep">&rsaquo;</span>
+
+  </nav>
+
+  <h1>{{offer?.title}}</h1>
+
+  <div class="meta">
+    <i class="pi pi-map-marker" style="color: green"></i><span>{{offer?.city}}</span>
+
+  </div>
+
+  <p class="intro">
+    {{offer?.description}}
+  </p>
+
+  <section *ngIf="offer?.profile?.length > 0">
+    <h2>Profile:</h2>
+    <ul>
+      <li *ngFor="let profile of offer.profile">
+        {{profile}}
+      </li>
+    </ul>
+  </section>
+
+  <section *ngIf="offer?.tasks?.length > 0">
+    <h2>Your tasks:</h2>
+    <ul>
+      <li *ngFor="let task of offer.tasks">
+        {{task}}
+      </li>
+    </ul>
+  </section>
+
+  <section *ngIf="offer?.whatOffer?.length > 0">
+    <h2>What we offer:</h2>
+    <ul>
+      <li *ngFor="let benefit of offer.whatOffer">
+        {{benefit}}
+      </li>
+    </ul>
+  </section>
+
+
+  <div>
+    <p>
+      More information about OSG, as well as details on <mark>remuneration</mark>, <mark>additional services</mark> and other <mark>benefits</mark>, can be found <a routerLink="/benefits">here.</a>
+    </p>
+
+    <div class="">
+      <p>
+          If you can imagine learning, growing and succeeding with us, then we look forward to receiving your application (PDF) addressed to Mr. Oliver Schunter at <span class="responsable">personal&#64;osg-germany.de.</span>
+      </p>
+    </div>
+  </div>
+
+</div>
+
+
+
+
+
+
+
+<app-footer></app-footer>

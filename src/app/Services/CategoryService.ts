@@ -1,13 +1,15 @@
 import {Injectable} from '@angular/core';
 import {HttpClient, HttpHeaders} from '@angular/common/http';
 import {Observable} from 'rxjs';
+import {Environment} from "@angular/cli/lib/config/workspace-schema";
+import {environment} from "../Environments/environment";
 
 @Injectable({
   providedIn: 'root'
 })
 export class CategoryService {
 
-  apiUrl = "http://localhost:8080/osgwebshop/";
+  apiUrl = environment.apiUrl;
 
 
   constructor(private http: HttpClient) {
@@ -20,7 +22,7 @@ export class CategoryService {
     const httpHeaders: HttpHeaders = new HttpHeaders();
     httpHeaders.set("Content-Type", "application/json");
 
-    return this.http.get(this.apiUrl + "category", { headers: httpHeaders});
+    return this.http.get(this.apiUrl  + "/category", { headers: httpHeaders});
   }
 
 
@@ -30,7 +32,7 @@ export class CategoryService {
     const httpHeaders: HttpHeaders = new HttpHeaders();
     httpHeaders.set("Content-Type", "application/json");
 
-    return this.http.get(this.apiUrl + "category/" + categ, { headers: httpHeaders});
+    return this.http.get(this.apiUrl  + "/category/" + categ, { headers: httpHeaders});
   }
 
 
@@ -39,7 +41,7 @@ export class CategoryService {
      let httpHeaders: HttpHeaders = new HttpHeaders();
      httpHeaders = httpHeaders.set("Content-Type", "application/json");
 
-     return this.http.get(this.apiUrl + "category/specifications/" + categ, { headers: httpHeaders});
+     return this.http.get(this.apiUrl +  "/category/specifications/" + categ, { headers: httpHeaders});
   }
 
 

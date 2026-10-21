@@ -30,7 +30,7 @@
 
         <ng-template #item let-item>
 
-          <p-image [src]="'assets/' + item.itemImageSrc" alt="" [preview]="true">
+          <p-image [src]="mediaUrl + '/images/' + item.itemImageSrc" alt="" [preview]="true">
             <ng-template #indicator>
               <i class="pi pi-search"></i>
             </ng-template>
@@ -39,7 +39,7 @@
         </ng-template>
 
         <ng-template #thumbnail let-item>
-          <img [src]="'assets/' + item.thumbnailImageSrc" alt="" />
+          <img [src]="mediaUrl + '/images/' + item.thumbnailImageSrc" alt="" />
 
         </ng-template>
 
@@ -59,7 +59,7 @@
     <ul class="productIcons" *ngIf="prodApplicationMaterial.length > 0">
       <li *ngFor="let applMat of prodApplicationMaterial">
         <span>
-          <img src="assets/{{applMat}}" alt="" width="45" height="4"/>
+          <img [src]="mediaUrl + '/icons/' + applMat" alt="" width="45" height="4"/>
         </span>
       </li>
     </ul>
@@ -86,29 +86,28 @@
 
 
     <hr style="color: #0060aa; background-color: #0060aa; height: 1px;">
-    <div>
-      <div class="stockProduct">Stock: {{product?.stock}}</div>
-      <div class="input-group mt-4">
-        <div class="input-group-btn">
-          <button class="btn btn-sm btn-minus rounded-circle bg-light border" (click)="removeProduct()">
-            <i class="fa fa-minus"></i>
-          </button>
-        </div>
-        <input class="form-control text-center" id="inputQuantity" type="num" value="1" style="max-width: 3rem" [(ngModel)]="quantity"/>
-        <div class="input-group-btn">
-          <button class="btn btn-sm btn-plus rounded-circle bg-light border" (click)="addProduct()">
-            <i class="fa fa-plus"></i>
-          </button>
-        </div>
-      </div>
-    </div>
+      <div>
+          <div class="stockProduct">Stock: {{product?.stock}}</div>
+          <div class="input-group mt-4">
 
-    <div class="shopCart mt-4 mb-2">
-      <button class="btn btn-outline-dark" type="button" (click)="showSuccess()">
-        <i class="bi-cart-fill"></i>
-        Add to Cart
-      </button>
-    </div>
+              <p-inputnumber [(ngModel)]="quantity" [showButtons]="true" buttonLayout="horizontal" inputId="horizontal" spinnerMode="horizontal" [min]="0" [max]="1000">
+                  <ng-template #incrementbuttonicon>
+                      <span class="pi pi-plus"></span>
+                  </ng-template>
+                  <ng-template #decrementbuttonicon>
+                      <span class="pi pi-minus"></span>
+                  </ng-template>
+              </p-inputnumber>
+
+          </div>
+      </div>
+
+      <div class="shopCart mt-4 mb-2">
+          <button class="btn btn-outline-dark" type="button" (click)="addToCart(product)">
+              <i class="bi-cart-fill"></i>
+              Add to Cart
+          </button>
+      </div>
 
     <hr style="color: #0060aa; background-color: #0060aa; height: 1px;">
 
@@ -130,8 +129,8 @@
     <div class="supplementOptions mt-2">
       <p-toast />
 
-      <p-button class="p-button-opt" [rounded]="true" size="small" severity="secondary" (click)="showCompareProducts()" icon="pi pi-list" label="Compare Product"    />
-      <p-button class="p-button-opt" [rounded]="true" size="small" severity="secondary" (click)="showSuccess()" icon="pi pi-bookmark" label="Add to WishList"/>
+     <!-- <p-button class="p-button-opt" [rounded]="true" size="small" severity="secondary" (click)="showCompareProducts()" icon="pi pi-list" label="Compare Product"/> -->
+      <p-button class="p-button-opt" [rounded]="true" size="small" severity="secondary" icon="pi pi-bookmark" label="Add to WishList"/>
       <p-button class="p-button-opt" [rounded]="true" size="small" severity="secondary" (click)="popoverShare.toggle($event)" icon="pi pi-share-alt" label="Share"/>
       <p-popover #popoverShare>
 
@@ -159,31 +158,49 @@
 
 
 
-    <p-dialog [(visible)]="visible" [modal]="true" [style]="{ width: '25rem' }">
+      <p-dialog [(visible)]="visible" [modal]="true" [style]="{ width: '25rem' }">
 
-      <div class="container">
-        <div class="card card-container">
-          <img id="profile-img" class="profile-img-card" src="//ssl.gstatic.com/accounts/ui/avatar_2x.png" />
-          <form class="form-signin">
-            <span id="reauth-email" class="reauth-email"></span>
-            <input type="email" id="inputEmail" class="form-control" placeholder="Email address" required autofocus>
-            <input type="password" id="inputPassword" class="form-control" placeholder="Password" required>
-            <div id="remember" class="checkbox">
-              <label>
-                <input type="checkbox" value="remember-me"> Remember me
-              </label>
-            </div>
-            <button class="btn btn-lg btn-primary btn-block btn-signin" type="submit">Sign in</button>
-          </form>
-          <a href="#" class="forgot-password">
-            Forgot the password?
-          </a>
-          <p class="sign-up">Don't have an Account?<a href="#"> Sign Up</a></p>
+          <div class="container">
+              <div class="card card-container">
+                  <img id="profile-img" class="profile-img-card" src="//ssl.gstatic.com/accounts/ui/avatar_2x.png" />
 
-        </div>
-      </div>
+                  <form class="form-signin" [formGroup]="loginForm" (ngSubmit)="login()">
+                      <span id="reauth-email" class="reauth-email"></span>
 
-    </p-dialog>
+                      <div>
+                          <input type="email"  id="login" formControlName="login"  class="form-control" placeholder="Email address">
+                          <div class="text-danger" *ngIf="loginForm.get('login')!.invalid && loginForm.get('login')!.touched">
+                              Username is required
+                          </div>
+                      </div>
+
+                      <div>
+                          <input type="password" id="password" formControlName="password"  class="form-control" placeholder="Password">
+                          <div class="text-danger" *ngIf="loginForm.get('password')!.invalid && loginForm.get('login')!.touched">
+                              Password is required
+                          </div>
+                      </div>
+
+                      <div *ngIf="loginError" class="alert alert-danger">
+                          {{ loginError }}
+                      </div>
+                      <div id="remember" class="checkbox">
+                          <label>
+                              <input type="checkbox" value="remember-me"> Remember me
+                          </label>
+                      </div>
+                      <button class="btn btn-lg btn-primary btn-block btn-signin" type="submit" [disabled]="loginForm.invalid">Sign in</button>
+                  </form>
+
+                  <a href="#" class="forgot-password">
+                      Forgot the password?
+                  </a>
+                  <p class="sign-up">Don't have an Account?<a href="#"> Sign Up</a></p>
+
+              </div>
+          </div>
+
+      </p-dialog>
 
   </div>
 </div>
@@ -201,16 +218,13 @@
 
       <p-fieldset legend="Features">
         <div class="col-lg-12 col-xs-6" *ngIf="features?.length > 0">
-
-                  <div>
-                    <ul *ngFor="let feature of features">
-
-                      <li>
+            <div>
+                <ul *ngFor="let feature of features">
+                    <li>
                         <span>{{feature}}</span>
-                      </li>
-
-                    </ul>
-                  </div>
+                    </li>
+                </ul>
+            </div>
         </div>
 
         <div class="row col-lg-12 col-xs-7 specMaterials">
@@ -267,7 +281,7 @@
 
                         <div class="productMat" *ngFor="let material of prodMaterial; let i = index">
                           <div>
-                            <img src="assets/{{material.materialPath}}" alt="" width="45" height="4"/>
+                            <img [src]="mediaUrl + '/icons/' + material.materialPath" alt="" width="45" height="4"/>
                           </div>
                           <span>{{material.cuttingSpeed}}</span>
                           <div *ngIf="i == prodMaterial.length - 1 && category.toLowerCase() == 'Taps'.toLowerCase()" class="cuttingSpeed" >m/min</div>
@@ -309,7 +323,7 @@
                 <div class="row p-2 bg-white border rounded">
 
               <div class="col-md-3 mt-1 align-items-center align-content-center product_Image">
-                <img src="assets/{{prod.images.product_images_file_path[0]}}"   alt=""/>
+                <img src="{{mediaUrl}}/images/{{prod.images.product_images_file_path[0]}}"   alt=""/>
               </div>
 
               <div class="col-lg-6 mt-1 product_Spec">
@@ -318,7 +332,6 @@
               </div>
 
               <div class="align-items-center align-content-center col-md-3 mt-1 stock_options">
-
                 <div class="mt-4 button_options">
                   <button class="btn btn-details btn-sm" type="button" (click)="productDetails(prod)">Details</button>
                   <button class="btn btn-whishlist btn-sm" type="button">Add to wishlist</button>
@@ -350,7 +363,7 @@
           <ng-container *ngFor="let productComp of productsCompare">
             <td class="productInfo">
 
-              <img class="product-image" src="assets/{{ productComp.prod_images.product_images_file_path.length ? productComp.prod_images.product_images_file_path[0] : '' }}" alt="Workshop">
+              <img class="product-image" src="{{mediaUrl}}/images/{{productComp.prod_images.product_images_file_path[0]}}" alt="Workshop" />
             <div class="productNameEdp">
                 <div>{{productComp.name}}</div>
                 <div>EDP: {{productComp.sku}}</div>
@@ -393,7 +406,7 @@
 
             <div class="mb-4 card-img">
               <div class="relative mx-auto">
-                <img (click)="checkProductVisited(product.sku)" class="card-product-image" src="assets/{{ product.images.product_images_file_path.length ? product.images.product_images_file_path[0] : '' }}" alt="Workshop">
+                <img (click)="checkProductVisited(product.sku)" class="card-product-image" src="{{mediaUrl}}/images/{{product.image}}" alt="Workshop" />
               </div>
             </div>
 
@@ -402,7 +415,7 @@
             <div class="flex mt-2">
               <span>
                 <p-button icon="pi pi-heart" severity="secondary" [outlined]="true" class="p-1" />
-                <p-button icon="pi pi-shopping-cart" styleClass="ml-2" class="p-1"/>
+                <p-button icon="pi pi-shopping-cart" styleClass="ml-2" (click)="checkProductVisited(product.sku)" class="p-1"/>
               </span>
             </div>
 

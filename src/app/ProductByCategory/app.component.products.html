@@ -32,49 +32,44 @@
 
         <div class="filterContainer col-lg-12 col-md-8 col-xs-6">
 
-          <div class="filter" *ngFor="let fi of listFilters; index as i">
+            <div class="filter" *ngFor="let fi of listFilters; index as i">
+
+                <p-select [ngClass]="fi.selected ? 'filterSelected' : '' " #ms *ngIf="fi.name === 'Material'" id="{{fi.id}}" [name]="fi.name" [options]="fi.filterCategs" optionLabel="name" placeholder="Material" [filter]="true" filterBy="name" [(ngModel)]="fi.selected" (onChange)="filterProducts(fi)" [showClear]="true"  fluid>
+                    <ng-template let-mat #item>
+                        <div>
+                            <span><img src="{{mat.icon}}" alt=""> {{mat.name}}</span>
+                        </div>
+                    </ng-template>
+                </p-select>
+
+                <p-select [ngClass]="fi.selected ? 'filterSelected' : '' " #ms *ngIf="fi.name === 'Type Tap'" id="{{fi.id}}" [name]="fi.name" [options]="fi.filterCategs" optionLabel="name" placeholder="{{fi.name}}"  [filter]="true" filterBy="name"  [(ngModel)]="fi.selected"  (onChange)="filterProducts(fi)" [showClear]="true"  fluid>
+                    <ng-template let-type #item>
+                        <div>
+                            <span><img src="{{type.icon}}" alt=""> {{type.name}}</span>
+                        </div>
+                    </ng-template>
+                </p-select>
+
+                <p-select [ngClass]="fi.selected ? 'filterSelected' : '' " #ms *ngIf="fi.name === 'Hole Type Application'" id="{{fi.id}}" [name]="fi.name" [options]="fi.filterCategs" optionLabel="name" placeholder="{{fi.name}}" [filter]="true" filterBy="name"  [(ngModel)]="fi.selected" (onChange)="filterProducts(fi)" [showClear]="true"  fluid>
+                    <ng-template let-holeType #item>
+                        <div>
+                            <span><img src="{{holeType.icon}}" alt=""> {{holeType.name}}</span>
+                        </div>
+                    </ng-template>
+                </p-select>
 
 
-            <p-multiSelect  #ms *ngIf="fi.name === 'Material'" id="{{fi.id}}" [name]="fi.name" [options]="fi.filterCategs" optionLabel="name" placeholder="Material" [(ngModel)]="fi.selected" (onChange)="filterProducts(fi)" fluid>
-              <ng-template let-mat #item>
                 <div>
-                  <span><img src="{{mat.icon}}" alt=""> {{mat.name}}</span>
+                    <p-select [ngClass]="fi.selected ? 'filterSelected' : '' " #ms *ngIf="fi.name !== 'Material' && fi.name !== 'Type Tap' && fi.name !== 'Hole Type Application' && fi.name !== 'Hole Depth'" id="{{fi.id}}" [name]="fi.name" [options]="fi.options" placeholder="{{fi.name}}" [filter]="true" filterBy=""  [(ngModel)]="fi.selected" (onChange)="filterProducts(fi)" [showClear]="true"  fluid />
                 </div>
-              </ng-template>
-            </p-multiSelect>
 
 
-
-
-            <p-multiSelect #ms *ngIf="fi.name === 'Type Tap'" id="{{fi.id}}" [name]="fi.name" [options]="fi.filterCategs" optionLabel="name" placeholder="{{fi.name}}" [(ngModel)]="fi.selected" [selectionLimit]="1" (onChange)="filterProducts(fi)" fluid>
-              <ng-template let-type #item>
-                <div>
-                  <span><img src="{{type.icon}}" alt=""> {{type.name}}</span>
+                <div *ngIf="fi.name === 'Hole Depth'">
+                    <input  #inputHoleDepth pInputText  id="{{fi.id}}" [name]="fi.name" placeholder="Hole Depth" [(ngModel)]="holeDepth" (focus)="togglePopUp($event)" (change)="filterProducts(fi)" />
+                    @if (holeDepthFormat) {
+                        <p-message severity="error" [life]="3000" variant="simple" size="small">Please Enter The Right Format 1.00 to 425</p-message>
+                    }
                 </div>
-              </ng-template>
-            </p-multiSelect>
-
-
-
-            <p-multiSelect #ms *ngIf="fi.name === 'Hole Type Application'" id="{{fi.id}}" [name]="fi.name" [options]="fi.filterCategs" optionLabel="name" placeholder="{{fi.name}}" [(ngModel)]="fi.selected" [selectionLimit]="1" (onChange)="filterProducts(fi)" fluid>
-              <ng-template let-holeType #item>
-                <div>
-                  <span><img src="{{holeType.icon}}" alt=""> {{holeType.name}}</span>
-                </div>
-              </ng-template>
-            </p-multiSelect>
-
-
-            <div>
-            <p-multiSelect #ms *ngIf="fi.name !== 'Material' && fi.name !== 'Type Tap' && fi.name !== 'Hole Type Application' && fi.name !== 'Hole Depth'" id="{{fi.id}}" [name]="fi.name" [options]="fi.options" placeholder="{{fi.name}}" [(ngModel)]="fi.selected" [selectionLimit]="1" (onChange)="filterProducts(fi)" fluid />
-            </div>
-
-            <div *ngIf="fi.name === 'Hole Depth'">
-            <input  #inputHoleDepth pInputText  id="{{fi.id}}" [name]="fi.name" placeholder="Hole Depth" [(ngModel)]="holeDepth" (focus)="togglePopUp($event)" (change)="filterProducts($event)" />
-              @if (holeDepthFormat) {
-                <p-message severity="error" [life]="3000" variant="simple" size="small">Please Enter The Right Format</p-message>
-              }
-            </div>
 
 
             <p-popover #pop>
@@ -103,25 +98,24 @@
         </div>
 
 
-
-      <div class="col-lg-12 col-md-8 col-xs-6">
-        <div class="filterInfo align-items-center">
-          <div class="card-filter" *ngFor="let filter of listFilters">
-            <div class="card-filter" *ngFor="let opt of filter.selected">
-              <p-chip *ngIf="filter.name === 'Material' || filter.name === 'Type Tap' || filter.name === 'Hole Type Application'"
-                label={{opt.name}}
-                [removable]="true"
-                (click)="removeFilter(filter, opt.name)"
-              />
-               <p-chip *ngIf="filter.name !== 'Material' && filter.name !== 'Type Tap' && filter.name !== 'Hole Type Application' "
-                  label={{opt}}
-                  [removable]="true"
-                  (click)="removeFilter(filter, opt)"
-               />
+        <div class="col-lg-12 col-md-8 col-xs-6">
+            <div class="filterInfo align-items-center">
+                <div class="card-filter" *ngFor="let filter of listFilters">
+                    <div class="card-filter" *ngIf="filter.selected">
+                        <p-chip *ngIf="filter.name === 'Material' || filter.name === 'Type Tap' || filter.name === 'Hole Type Application'"
+                                label={{filter.selected.name}}
+                                [removable]="true"
+                                (click)="removeFilter(filter, filter.selected.name)"
+                        />
+                        <p-chip *ngIf="filter.name !== 'Material' && filter.name !== 'Type Tap' && filter.name !== 'Hole Type Application' "
+                                label={{filter.selected}}
+                                [removable]="true"
+                                (click)="removeFilter(filter, filter.selected )"
+                        />
+                    </div>
+                </div>
             </div>
-          </div>
         </div>
-      </div>
 
     </div>
 
@@ -145,6 +139,8 @@
               <p-autocomplete [(ngModel)]="criteriaSelected" [dropdown]="true" [suggestions]="orderCriterias" (completeMethod)="search($event)" placeholder="Order By"><i class="pi pi-filter"></i></p-autocomplete>
             </div> -->
 
+              <p-togglebutton [(ngModel)]="compareProducts" onLabel="Compare" offLabel="Compare" onIcon="pi pi-check" offIcon="pi pi-times" onIcon="pi pi-lock" offIcon="pi pi-lock-open" class="w-36" ariaLabel="Do you confirm"></p-togglebutton>
+
             <p-selectbutton [(ngModel)]="layout" [options]="options" [allowEmpty]="false">
               <ng-template #item let-item>
                 <i class="pi " [ngClass]="{ 'pi-bars': item === 'list', 'pi-table': item === 'grid' }"></i>
@@ -157,13 +153,13 @@
         <ng-template #list let-items>
           <div class="col-lg-12 col-xs-8 productList">
 
-            <div class="row p-2 bg-white border rounded productView" *ngFor="let prod of tableProducts">
+            <div class="row p-2 bg-white border rounded productView" *ngFor="let prod of tableProducts; let i = index">
 
               <div class="col-md-2 mt-1 align-items-center align-content-center product_Image">
-                <img (mouseenter)="displayFeatures($event, prod)" (mouseleave)="hideFeatures()" src="assets/{{ prod.images && prod.images.product_images_file_path.length ? prod.images.product_images_file_path[0] : '' }}" alt=""/>
+                <img (mouseenter)="displayFeatures($event, prod)" (mouseleave)="hideFeatures()" src="{{mediaUrl}}/images/{{ prod.images && prod.images.product_images_file_path.length ? prod.images.product_images_file_path[0] : '' }}" alt=""/>
               </div>
 
-              <div class="col-md-7 mt-1 product_Spec" (click)="productDetails(prod)">
+              <div class="col-md-7 mt-1 product_Spec">
 
                   <div class="materials">
                     <ul  *ngIf="prod.materials.material_name && prod.materials.material_name.length > 0">
@@ -176,8 +172,11 @@
                   </div>
 
                 <div class="col-md-6">
-                   <div class="mt-1 prod_name"><span>{{prod.name}}</span></div>
+                   <div class="mt-1 prod_name" (click)="productDetails(prod)"><span>{{prod.name}}</span></div>
                    <div class="mt-1"><span>EDP: {{prod.sku}} </span></div>
+                    <div class="checkedToCompare" *ngIf="compareProducts">
+                        <p-checkbox id="checkbox{{i}}" (onChange)="checkedProduct(prod)" inputId="size_normal" name="size" value="Normal" />
+                    </div>
                 </div>
 
                 <div class="col-md-12 materialDetails">
@@ -186,7 +185,7 @@
                   <ul *ngIf="prod.images.product_icons_file_path.length > 0">
                     <li *ngFor="let applMat of prod.images.product_icons_file_path">
 
-                       <img src="assets/{{applMat}}" alt="" width="30" height="4"/>
+                       <img src="{{mediaUrl}}/icons/{{applMat}}" alt="" width="30" height="4"/>
 
                     </li>
                   </ul>
@@ -200,8 +199,8 @@
                 <div class="stockProduct" *ngIf="prod.stock < 0 || prod.stock == 0">Stock: 0</div>
 
                 <div class="mt-2 button_options">
-                  <button class="btn btn-details btn-sm" type="button" (click)="productDetails(prod)">Details</button>
-                  <button class="btn btn-whishlist btn-sm" type="button">Add to wishlist</button>
+                  <button class="btn btn-details btn-sm" type="button" (click)="productDetails(prod)"><i class="pi pi-cart-minus"></i></button>
+                  <button class="btn btn-whishlist btn-sm" type="button"><i class="pi pi-bookmark"></i></button>
                 </div>
               </div>
             </div>
@@ -228,33 +227,31 @@
 
           <div class="row">
 
-          <div class="col-md-3 col-sm-2" *ngFor="let prod of items">
+          <div class="col-md-3 col-sm-2" *ngFor="let prod of items; let i = index">
             <div class="grid-prod">
             <div class="prod-img">
-            <img (mouseenter)="displayFeatures($event, prod)" (mouseleave)="hideFeatures()" src="assets/{{ prod.images && prod.images.product_images_file_path.length ? prod.images.product_images_file_path[0] : '' }}" alt="" width="100%"/>
+            <img (mouseenter)="displayFeatures($event, prod)" (mouseleave)="hideFeatures()" src="{{mediaUrl}}/images/{{ prod.images && prod.images.product_images_file_path.length ? prod.images.product_images_file_path[0] : '' }}" alt="" width="100%"/>
             </div>
             <div class="text-center">
               <div class="mb-1 spec-1 prod_name"><span>{{prod.name}}</span></div>
               <div class="mb-1 spec-1"><span>EDP: {{prod.sku}} </span></div>
-
-              <div class="materialsGrid">
-                <ul  *ngIf="prod.materials.material_name && prod.materials.material_name.length > 0">
-                  <li *ngFor="let mat of prod.materials.material_name">
+                <div class="checkedToCompare" *ngIf="compareProducts">
+                    <p-checkbox id="checkbox{{i}}" (onChange)="checkedProduct(prod)" inputId="size_normal" name="size" value="Normal" />
+                </div>
+              <div class="materialsGrid" *ngIf="prod.materials.material_name && prod.materials.material_name.length > 0">
+                  <div class="materialGrid" *ngFor="let mat of prod.materials.material_name">
 
                     <img src="assets/img/{{mat}}.jpg" alt="" width="20" height="4"/>
 
-                  </li>
-                </ul>
+                  </div>
               </div>
 
-              <div class="productIconsGrid col-md-12">
-                <ul *ngIf="prod.images.product_icons_file_path.length > 0">
-                  <li *ngFor="let applMat of prod.images.product_icons_file_path">
+              <div class="productIconsGrid col-md-12" *ngIf="prod.images.product_icons_file_path.length > 0">
+                  <div class="productIconGrid" *ngFor="let applMat of prod.images.product_icons_file_path">
 
-                    <img src="assets/{{applMat}}" alt="" width="30" height="4"/>
+                    <img src="{{mediaUrl}}/icons/{{applMat}}" alt="" width="30" height="4"/>
 
-                  </li>
-                </ul>
+                  </div>
               </div>
 
               <div class="">
@@ -262,8 +259,8 @@
                 <div class="stockProduct" *ngIf="prod.stock < 0 || prod.stock == 0">Stock: 0</div>
               </div>
               <div class="d-flex justify-content-center button_optionsGrid">
-                  <button class="btn btn-details btn-sm" type="button" (click)="productDetails(prod)">Details</button>
-                  <button class="btn btn-whishlist btn-sm" type="button">Add to wishlist</button>
+                  <button class="btn btn-details btn-sm" type="button" (click)="productDetails(prod)"><i class="pi pi-cart-minus"></i></button>
+                  <button class="btn btn-whishlist btn-sm" type="button"><i class="pi pi-bookmark"></i></button>
               </div>
 
             </div>
@@ -290,6 +287,64 @@
 
     </div>
 
+      <div class="confirmationCompare" *ngIf="compareProducts">
+          <p-card>
+              <ng-template #footer>
+                  <div class="row">
+                      <div>
+                          <h5>Please Select 3 Products To Compare</h5>
+                      </div>
+                      <div class="button_options">
+                          <button class="btn btn-details btn-sm" type="button" (click)="showDialogCompare()">Compare</button>
+                          <button class="btn btn-whishlist btn-sm" type="button">Save to wishlist</button>
+                      </div>
+                      <p-button icon="pi pi-times" severity="secondary" size="small" class="p-button-rounded p-button-text" (click)="closeCard()"></p-button>
+                  </div>
+              </ng-template>
+          </p-card>
+      </div>
+
+      <p-dialog [(visible)]="dialogCompare" [modal]="true" [style]="{ width: '80rem' }">
+
+          <div class="product_comparison">
+
+              <table>
+                  <tr>
+                      <th></th>
+
+                      <ng-container *ngFor="let productComp of productsCompare">
+                          <td class="productInfo">
+
+                              <img class="product-image" src="{{mediaUrl}}/images/{{ productComp.prod_images.product_images_file_path.length ? productComp.prod_images.product_images_file_path[0] : '' }}" alt="Workshop">
+                              <div class="productNameEdp">
+                                  <div>{{productComp.name}}</div>
+                                  <div>EDP: {{productComp.sku}}</div>
+                              </div>
+                          </td>
+                      </ng-container>
+                  </tr>
+
+
+                  <tr *ngFor="let criteria of criteriasToCompare">
+
+                      <th class="criteria">{{criteria}}</th>
+
+                      <ng-container *ngFor="let prod of productsToCompare">
+
+                          <ng-container *ngFor="let spec of prod.specsToCompare">
+                              <td class="specification" *ngIf="criteria === spec.name">
+                                  <div class="specValue">  {{spec.value}} </div>
+                              </td>
+                          </ng-container>
+
+                      </ng-container>
+
+                  </tr>
+              </table>
+
+          </div>
+
+      </p-dialog>
 
 
     <p-paginator (onPageChange)="onPageChange($event)" [rows]="rows" [totalRecords]="totalRecords" />

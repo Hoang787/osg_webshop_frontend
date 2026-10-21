@@ -3,308 +3,445 @@ import {DecimalPipe} from '@angular/common';
 
 
 @Injectable({
-  providedIn: 'root'
+    providedIn: 'root'
 })
 export class FiltersService {
 
-  filtersSelected: any;
-  isFiltersSaved: boolean = false;
+    filtersSelected: any;
+    isFiltersSaved: boolean = false;
+    STORAGE_KEY = 'productFilters';
 
-  constructor(private decimalPipe: DecimalPipe) {
-  }
-
-
-  getFiltersByCateg(listFilters: any): any {
-
-    let optionSpecial: any = {
-      name: "",
-      icon: ""
+    constructor(private decimalPipe: DecimalPipe) {
     }
 
 
-     for(let filter of listFilters) {
+    getFiltersByCateg(listFilters: any): any {
 
-       filter.filterCategs = [];
+        let optionSpecial: any = {
+            name: "",
+            icon: ""
+        }
 
-       if (filter.name.toLowerCase() == "Material".toLowerCase()) {
 
-         for (let option of filter.options) {
+        for(let filter of listFilters) {
 
-           optionSpecial = {};
+            filter.filterCategs = [];
 
-           if (option.toLowerCase() == "material_1".toLowerCase()) {
+            if (filter.name.toLowerCase() == "Material".toLowerCase()) {
 
-             optionSpecial.icon = "assets/img/material_1.jpg";
-             optionSpecial.name = "Carbon Steel";
 
-             filter.filterCategs.push(optionSpecial);
-           }
 
-           if (option.toLowerCase() == "material_2".toLowerCase()) {
+                for (let option of filter.options) {
 
-             optionSpecial.icon = "assets/img/material_2.jpg";
-             optionSpecial.name = "Stainless Steel"
+                    optionSpecial = {};
 
-             filter.filterCategs.push(optionSpecial);
-           }
+                    if (option.toLowerCase() == "material_1".toLowerCase()) {
 
-           if (option.toLowerCase() == "material_3".toLowerCase()) {
-             optionSpecial.icon = "assets/img/material_3.jpg";
-             optionSpecial.name = "Cast Iron";
+                        optionSpecial.icon = "assets/img/material_1.jpg";
+                        optionSpecial.name = "Carbon Steel";
 
-             filter.filterCategs.push(optionSpecial);
-           }
+                        filter.filterCategs.push(optionSpecial);
+                    }
 
-           if (option.toLowerCase() == "material_4".toLowerCase()) {
+                    else if (option.toLowerCase() == "material_2".toLowerCase()) {
 
-             optionSpecial.icon = "assets/img/material_4.jpg";
-             optionSpecial.name = "Aluminium";
+                        optionSpecial.icon = "assets/img/material_2.jpg";
+                        optionSpecial.name = "Stainless Steel"
 
-             filter.filterCategs.push(optionSpecial);
-           }
+                        filter.filterCategs.push(optionSpecial);
+                    }
 
-           if (option.toLowerCase() == "material_5".toLowerCase()) {
+                    else if (option.toLowerCase() == "material_3".toLowerCase()) {
+                        optionSpecial.icon = "assets/img/material_3.jpg";
+                        optionSpecial.name = "Cast Iron";
 
-             optionSpecial.icon = "assets/img/material_5.jpg";
-             optionSpecial.name = "Titanium/Nickel Alloys";
+                        filter.filterCategs.push(optionSpecial);
+                    }
 
-             filter.filterCategs.push(optionSpecial);
-           }
+                    else if (option.toLowerCase() == "material_4".toLowerCase()) {
 
-           if (option.toLowerCase() == "material_6".toLowerCase()) {
+                        optionSpecial.icon = "assets/img/material_4.jpg";
+                        optionSpecial.name = "Aluminium";
 
-             optionSpecial.icon = "assets/img/material_6.jpg";
-             optionSpecial.name = "Hardened Steel";
+                        filter.filterCategs.push(optionSpecial);
+                    }
 
-             filter.filterCategs.push(optionSpecial);
-           }
-         }
-       }
+                    else if (option.toLowerCase() == "material_5".toLowerCase()) {
 
-       if (filter.name.toLowerCase() == "Type Tap".toLowerCase()) {
+                        optionSpecial.icon = "assets/img/material_5.jpg";
+                        optionSpecial.name = "Titanium/Nickel Alloys";
 
-         for (let option of filter.options) {
+                        filter.filterCategs.push(optionSpecial);
+                    }
 
-           optionSpecial = {};
+                    else  {
 
-           if (option.toLowerCase() == "Cutting Taps".toLowerCase()) {
+                        optionSpecial.icon = "assets/img/material_6.jpg";
+                        optionSpecial.name = "Hardened Steel";
 
+                        filter.filterCategs.push(optionSpecial);
+                    }
+                }
 
-               optionSpecial.icon = "assets/img/cutting_tap.jpg";
-               optionSpecial.name = "Cutting Taps";
+                filter.filterCategs = filter.filterCategs.sort();
 
-             filter.filterCategs.push(optionSpecial);
-           }
+            }
 
-           if (option.toLowerCase() == "Forming Taps".toLowerCase()) {
+            else if (filter.name.toLowerCase() == "Type Tap".toLowerCase()) {
 
-               optionSpecial.icon = "assets/img/forming_tap.jpg";
-               optionSpecial.name = "Forming Taps"
 
-             filter.filterCategs.push(optionSpecial);
-           }
+                filter.options = filter.options.filter( (selectedOpt: any) => selectedOpt.toLowerCase() !== "Circular Dies".toLowerCase() );
+                console.log(filter.options);
+                filter.options = filter.options.sort();
 
-           if (option.toLowerCase() == "Thread Milling".toLowerCase()) {
-               optionSpecial.icon = "assets/img/threading_tap.jpg";
-               optionSpecial.name = "Thread Milling";
+                for (let option of filter.options) {
 
-             filter.filterCategs.push(optionSpecial);
-           }
+                    optionSpecial = {};
 
-           if (option.toLowerCase() == "Circular Dies".toLowerCase()) {
+                    if (option.toLowerCase() == "Cutting Taps".toLowerCase()) {
 
-               optionSpecial.icon = "assets/img/circular_dies.jpg";
-               optionSpecial.name = "Circular Dies";
+                        optionSpecial.icon = "assets/img/cutting_tap.jpg";
+                        optionSpecial.name = "Cutting Taps";
 
-             filter.filterCategs.push(optionSpecial);
-           }
+                        filter.filterCategs.push(optionSpecial);
+                    }
 
-           if (option.toLowerCase() == "Solid Carbide".toLowerCase()) {
+                    else if (option.toLowerCase() == "Forming Taps".toLowerCase()) {
 
-               optionSpecial.icon = "assets/img/circular_dies.jpg";
-               optionSpecial.name = "Solid Carbide";
+                        optionSpecial.icon = "assets/img/forming_tap.jpg";
+                        optionSpecial.name = "Forming Taps"
 
-             filter.filterCategs.push(optionSpecial);
-           }
-         }
-       }
+                        filter.filterCategs.push(optionSpecial);
+                    }
 
+                    else if (option.toLowerCase() == "Thread Milling".toLowerCase()) {
+                        optionSpecial.icon = "assets/img/threading_tap.jpg";
+                        optionSpecial.name = "Thread Milling";
 
-       if (filter.name.toLowerCase() == "Hole Type Application".toLowerCase()) {
+                        filter.filterCategs.push(optionSpecial);
+                    }
 
-         for (let option of filter.options) {
 
-           optionSpecial = {};
+                    else {
 
-           if (option.toLowerCase() == "blind") {
-             optionSpecial.icon = "assets/img/blind_hole.jpg";
-               optionSpecial.name = "Blind Hole"
+                        optionSpecial.icon = "assets/img/circular_dies.jpg";
+                        optionSpecial.name = "Solid Carbide";
 
-             filter.filterCategs.push(optionSpecial);
-           }
+                        filter.filterCategs.push(optionSpecial);
+                    }
+                }
+            }
 
-           if (option.toLowerCase() == "through") {
-             optionSpecial.icon = "assets/img/through_hole.jpg";
-               optionSpecial.name = "Through Hole"
 
-             filter.filterCategs.push(optionSpecial);
-           }
+            else if (filter.name.toLowerCase() == "Hole Type Application".toLowerCase()) {
 
-           if (option.toLowerCase() == "both") {
-             optionSpecial.icon = "assets/img/through_blind.jpg";
-               optionSpecial.name = "Through And Blind"
+                for (let option of filter.options) {
 
-             filter.filterCategs.push(optionSpecial);
-           }
+                    optionSpecial = {};
 
-         }
-       }
+                    if (option.toLowerCase() == "blind") {
+                        optionSpecial.icon = "assets/img/blind_hole.jpg";
+                        optionSpecial.name = "Blind Hole"
 
-       if (filter.name.toLowerCase() == "Internal Coolant Supply".toLowerCase()) {
+                        filter.filterCategs.push(optionSpecial);
+                    }
 
-          console.log(filter.options);
+                    else if (option.toLowerCase() == "through") {
+                        optionSpecial.icon = "assets/img/through_hole.jpg";
+                        optionSpecial.name = "Through Hole"
 
-         filter.options.forEach((option: any, index: any) => {
-             if(option == "1") {
-               filter.options[index] = "Yes";
-             }
-             if(option == "0") {
-               filter.options[index] = "No";
-             }
-         });
-       }
+                        filter.filterCategs.push(optionSpecial);
+                    }
 
+                    else  {
+                        optionSpecial.icon = "assets/img/through_blind.jpg";
+                        optionSpecial.name = "Through And Blind"
 
+                        filter.filterCategs.push(optionSpecial);
+                    }
 
-       if (filter.name.toLowerCase() == "Thread Pitch (TP)".toLowerCase()) {
+                }
+            }
 
-         filter.options.forEach((option: any, index: any) => {
-           filter.options[index] = this.decimalPipe.transform(filter.options[index], '1.0-4');
-         });
-       }
+            else if (filter.name.toLowerCase() == "Internal Coolant Supply".toLowerCase()) {
 
+                console.log(filter.options);
 
-       if (filter.name.toLowerCase() == "Shank Diameter (DCON)".toLowerCase()) {
+                filter.options.forEach((option: any, index: any) => {
+                    if(option == "1") {
+                        filter.options[index] = "Yes";
+                    }
+                    if(option == "0") {
+                        filter.options[index] = "No";
+                    }
+                });
+            }
 
-         filter.options.forEach((option: any, index: any) => {
-           filter.options[index] = this.decimalPipe.transform(filter.options[index], '1.0-4');
-         });
-       }
 
-       if (filter.name.toLowerCase() == "Functional Length (LF)".toLowerCase()) {
 
-         filter.options.forEach((option: any, index: any) => {
-           filter.options[index] = this.decimalPipe.transform(filter.options[index], '1.0-4');
-         });
-       }
+            else if (filter.name.toLowerCase() == "Thread Type".toLowerCase()) {
 
-       if (filter.name.toLowerCase() == "Thread Chamfer Length (TCL)".toLowerCase()) {
+                filter.options = filter.options.sort();
 
-         filter.options.forEach((option: any, index: any) => {
-           filter.options[index] = this.decimalPipe.transform(filter.options[index], '1.0-4');
-         });
-       }
+            }
 
-       if (filter.name.toLowerCase() == "Total Cut Length (TCL)".toLowerCase()) {
 
-         filter.options.forEach((option: any, index: any) => {
-           filter.options[index] = this.decimalPipe.transform(filter.options[index], '1.0-4');
-         });
-       }
+            else if (filter.name.toLowerCase() == "Thread Diameter (TD)".toLowerCase()) {
 
+                filter.options = filter.options.sort();
 
-       if (filter.name.toLowerCase() == "Total Length (OAL)".toLowerCase()) {
+            }
 
-         filter.options.forEach((option: any, index: any) => {
-           filter.options[index] = this.decimalPipe.transform(filter.options[index], '1.0-4');
-         });
-       }
 
 
-       if (filter.name.toLowerCase() == "Cutting Diameter (DC)".toLowerCase()) {
+            else if (filter.name.toLowerCase() == "Thread Pitch (TP)".toLowerCase()) {
 
-         filter.options.forEach((option: any, index: any) => {
-           filter.options[index] = this.decimalPipe.transform(filter.options[index], '1.0-4');
-         });
-       }
+                filter.options = filter.options.sort();
 
+                filter.options.forEach((option: any, index: any) => {
+                    filter.options[index] = this.decimalPipe.transform(filter.options[index], '1.0-4');
+                });
+            }
 
-       if (filter.name.toLowerCase() == "Groove Length (LCF)".toLowerCase()) {
 
-         filter.options.forEach((option: any, index: any) => {
-           filter.options[index] = this.decimalPipe.transform(filter.options[index], '1.0-4');
-         });
-       }
+            else if (filter.name.toLowerCase() == "Thread Tolerance".toLowerCase()) {
 
+                filter.options = filter.options.sort();
+            }
 
-       if (filter.name.toLowerCase() == "Point Angle (SIG)".toLowerCase()) {
 
-         filter.options.forEach((option: any, index: any) => {
-           filter.options[index] = this.decimalPipe.transform(filter.options[index], '1.0-4');
-         });
-       }
+            else if (filter.name.toLowerCase() == "DIN".toLowerCase()) {
 
+                filter.options = filter.options.sort();
+            }
 
-         if (filter.name.toLowerCase() == "Corner Radius (RE)".toLowerCase()) {
 
-           filter.options.forEach((option: any, index: any) => {
-             filter.options[index] = this.decimalPipe.transform(filter.options[index], '1.0-4');
-           });
-         }
+            else if (filter.name.toLowerCase() == "Shank Diameter (DCON)".toLowerCase()) {
 
+                filter.options = filter.options.sort();
 
-         if (filter.name.toLowerCase() == "Depth Of Cut Maximum (APMX)".toLowerCase()) {
+                filter.options.forEach((option: any, index: any) => {
+                    filter.options[index] = this.decimalPipe.transform(filter.options[index], '1.0-4');
+                });
+            }
 
-           filter.options.forEach((option: any, index: any) => {
-             filter.options[index] = this.decimalPipe.transform(filter.options[index], '1.0-4');
-           });
 
-         }
 
-         if (filter.name.toLowerCase() == "Number Of Cutting Edge (ZEFP)".toLowerCase()) {
+            else if (filter.name.toLowerCase() == "Point Angle (SIG)".toLowerCase()) {
 
-           filter.options.forEach((option: any, index: any) => {
-             filter.options[index] = this.decimalPipe.transform(filter.options[index], '1.0-4');
-           });
+                filter.options = filter.options.sort();
 
-         }
+                filter.options.forEach((option: any, index: any) => {
+                    filter.options[index] = this.decimalPipe.transform(filter.options[index], '1.0-4');
+                });
+            }
 
-       if (filter.name.toLowerCase() == "Gauge Pitch".toLowerCase()) {
 
-         filter.options.forEach((option: any, index: any) => {
-           filter.options[index] = this.decimalPipe.transform(filter.options[index], '1.0-4');
-         });
+            else if (filter.name.toLowerCase() == "Geometry".toLowerCase()) {
 
-       }
+                filter.options = filter.options.sort();
 
-       if (filter.name.toLowerCase() == "Thread Length (THLGTH)".toLowerCase()) {
+            }
 
-         filter.options.forEach((option: any, index: any) => {
-           filter.options[index] = this.decimalPipe.transform(filter.options[index], '1.0-4');
-         });
 
-       }
+            else if (filter.name.toLowerCase() == "Specification".toLowerCase()) {
 
-     }
+                filter.options = filter.options.sort();
+
+            }
+
+
+            else if (filter.name.toLowerCase() == "Tool Material".toLowerCase()) {
+
+                filter.options = filter.options.sort();
+
+            }
+
+            else if (filter.name.toLowerCase() == "Corner Radius (RE)".toLowerCase()) {
+
+                filter.options = filter.options.sort();
+
+                filter.options.forEach((option: any, index: any) => {
+                    filter.options[index] = this.decimalPipe.transform(filter.options[index], '1.0-4');
+                });
+            }
+
+
+            else if (filter.name.toLowerCase() == "Functional Length (LF)".toLowerCase()) {
+
+                filter.options = filter.options.sort();
+
+                filter.options.forEach((option: any, index: any) => {
+                    filter.options[index] = this.decimalPipe.transform(filter.options[index], '1.0-4');
+                });
+            }
+
+
+            else if (filter.name.toLowerCase() == "Usable Length (LU)".toLowerCase()) {
+
+                filter.options = filter.options.sort();
+
+                filter.options.forEach((option: any, index: any) => {
+                    filter.options[index] = this.decimalPipe.transform(filter.options[index], '1.0-4');
+                });
+            }
+
+
+            else if (filter.name.toLowerCase() == "Thread Chamfer Length (THCHL)".toLowerCase()) {
+
+                filter.options = filter.options.sort();
+
+                filter.options.forEach((option: any, index: any) => {
+                    filter.options[index] = this.decimalPipe.transform(filter.options[index], '1.0-4');
+                });
+            }
+
+            else if (filter.name.toLowerCase() == "Total Cut Length (TCL)".toLowerCase()) {
+
+                filter.options = filter.options.sort();
+
+                filter.options.forEach((option: any, index: any) => {
+                    filter.options[index] = this.decimalPipe.transform(filter.options[index], '1.0-4');
+                });
+            }
+
+
+            else if (filter.name.toLowerCase() == "Total Length (OAL)".toLowerCase()) {
+
+                filter.options = filter.options.sort();
+
+                filter.options.forEach((option: any, index: any) => {
+                    filter.options[index] = this.decimalPipe.transform(filter.options[index], '1.0-4');
+                });
+            }
+
+
+
+
+            else if (filter.name.toLowerCase() == "Cutting Diameter (DC)".toLowerCase()) {
+
+                filter.options = filter.options.sort();
+
+                filter.options.forEach((option: any, index: any) => {
+                    filter.options[index] = this.decimalPipe.transform(filter.options[index], '1.0-4');
+                });
+            }
+
+
+            else if (filter.name.toLowerCase() == "Groove Length (LCF)".toLowerCase()) {
+
+                filter.options = filter.options.sort();
+
+                filter.options.forEach((option: any, index: any) => {
+                    filter.options[index] = this.decimalPipe.transform(filter.options[index], '1.0-4');
+                });
+            }
+
+
+            else if (filter.name.toLowerCase() == "Point Angle (SIG)".toLowerCase()) {
+
+                filter.options = filter.options.sort();
+
+                filter.options.forEach((option: any, index: any) => {
+                    filter.options[index] = this.decimalPipe.transform(filter.options[index], '1.0-4');
+                });
+            }
+
+
+            else if (filter.name.toLowerCase() == "Corner Radius (RE)".toLowerCase()) {
+
+                filter.options = filter.options.sort();
+
+                filter.options.forEach((option: any, index: any) => {
+                    filter.options[index] = this.decimalPipe.transform(filter.options[index], '1.0-4');
+                });
+            }
+
+
+            else if (filter.name.toLowerCase() == "Depth Of Cut Maximum (APMX)".toLowerCase()) {
+
+                filter.options = filter.options.sort();
+
+                filter.options.forEach((option: any, index: any) => {
+                    filter.options[index] = this.decimalPipe.transform(filter.options[index], '1.0-4');
+                });
+
+            }
+
+            else if (filter.name.toLowerCase() == "Number Of Cutting Edge (ZEFP)".toLowerCase()) {
+
+                filter.options = filter.options.sort();
+
+                filter.options.forEach((option: any, index: any) => {
+                    filter.options[index] = this.decimalPipe.transform(filter.options[index], '1.0-4');
+                });
+
+            }
+
+
+            else if (filter.name.toLowerCase() == "Gauge Thread Size".toLowerCase()) {
+
+                filter.options = filter.options.sort();
+
+            }
+
+            else if (filter.name.toLowerCase() == "Gauge Pitch".toLowerCase()) {
+
+                filter.options = filter.options.sort();
+
+                filter.options.forEach((option: any, index: any) => {
+                    filter.options[index] = this.decimalPipe.transform(filter.options[index], '1.0-4');
+                });
+
+            }
+
+            else if (filter.name.toLowerCase() == "Thread Length (THLGTH)".toLowerCase()) {
+
+                filter.options = filter.options.sort();
+
+                filter.options.forEach((option: any, index: any) => {
+                    filter.options[index] = this.decimalPipe.transform(filter.options[index], '1.0-4');
+                });
+
+            }
+            else {
+
+            }
+
+        }
         return listFilters;
-     }
+    }
 
+    saveFilterSelected(listFiltersSelected: any) {
 
-     saveFilterSelected(listFiltersSelected: any) {
-         this.isFiltersSaved = true;
-         this.filtersSelected = listFiltersSelected;
-     }
+        this.isFiltersSaved = true;
+        this.filtersSelected = listFiltersSelected;
+        console.log(this.filtersSelected);
 
-     getFilterSelected() {
-         return this.filtersSelected;
-     }
+        sessionStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.filtersSelected));
+    }
 
-     isSaved() : boolean {
+    getFilterSelected() {
+
+        try {
+            this.filtersSelected = JSON.parse(<any>sessionStorage.getItem(this.STORAGE_KEY)) || {};
+        } catch (e) {
+            console.log("Error", e);
+        }
+
+        console.log(this.filtersSelected);
+        return this.filtersSelected;
+    }
+
+    isSaved() : boolean {
         return this.isFiltersSaved;
-     }
+    }
 
-     setFiltersSaved(saved: any) {
-        this.isFiltersSaved = saved;
-     }
+    clearFiltersSaved() {
+
+        this.isFiltersSaved = false;
+        sessionStorage.clear();
+        console.log(this.filtersSelected);
+    }
 
 }
