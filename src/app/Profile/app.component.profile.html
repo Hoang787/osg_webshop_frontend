@@ -139,53 +139,53 @@
 
             <div class="flex align-items-center gap-2 option">
 
-                <button class="tab" [ngClass]="{'active': activeOption==='orders'}" (click)="getOrdersByUser(0, 'orders')">🔒 Orders</button>
+                <button class="tab" routerLink="/profile/orders" [ngClass]="{'active': activeOption==='orders'}" (click)="getOrdersByUser(0, 'orders')">🔒 Orders</button>
             </div>
 
 
 
             <div class="flex align-items-center gap-2 option">
 
-                <button class="tab" [ngClass]="{'active': activeOption==='delivery'}" (click)="getDeliveriesByUser(0, 'delivery')">🔒 Delivery</button>
+                <button class="tab" routerLink="/profile/delivery" [ngClass]="{'active': activeOption==='delivery'}" (click)="getDeliveriesByUser(0, 'delivery')">🔒 Delivery</button>
             </div>
 
 
 
             <div class="flex align-items-center gap-2 option">
 
-                <button class="tab" [ngClass]="{'active': activeOption==='discounts'}" (click)="getDiscountByUser(0, 'discounts')" >🔒 Discounts</button>
+                <button class="tab" routerLink="/profile/discounts" [ngClass]="{'active': activeOption==='discounts'}" (click)="getDiscountByUser(0, 'discounts')" >🔒 Discounts</button>
             </div>
 
 
 
             <div class="flex align-items-center gap-2 option">
 
-                <button class="tab" [ngClass]="{'active': activeOption==='invoices'}" (click)="getInvoicesByUser(0, 'invoices')">🔒 Invoices</button>
+                <button class="tab" routerLink="/profile/invoices" [ngClass]="{'active': activeOption==='invoices'}" (click)="getInvoicesByUser(0, 'invoices')">🔒 Invoices</button>
             </div>
 
 
 
             <div class="flex align-items-center gap-2 option">
 
-                <button class="tab" [ngClass]="{'active': activeOption==='backorders'}" (click)="getBackOrdersByUser(0, 'backorders')">🔒 BackOrders</button>
+                <button class="tab" routerLink="/profile/backorders" [ngClass]="{'active': activeOption==='backorders'}" (click)="getBackOrdersByUser(0, 'backorders')">🔒 BackOrders</button>
             </div>
 
 
             <div class="flex align-items-center gap-2 option">
 
-                <button class="tab" [ngClass]="{'active': activeOption==='offers'}" (click)="getOffersByUser(0, 'offers')">🔒 Offers</button>
+                <button class="tab" routerLink="/profile/offers" [ngClass]="{'active': activeOption==='offers'}" (click)="getOffersByUser(0, 'offers')">🔒 Offers</button>
             </div>
 
 
             <div class="flex align-items-center gap-2 option">
 
-                <button class="tab" [ngClass]="{'active': activeOption==='consignment'}" (click)="getConsignment(0, 'consignment')">🔒 Consignments Stock</button>
+                <button class="tab" routerLink="/profile/consignments" [ngClass]="{'active': activeOption==='consignments'}" (click)="getConsignment(0, 'consignments')">🔒 Consignments Stock</button>
             </div>
 
 
             <div class="flex align-items-center gap-2 option">
 
-                <button class="tab" [ngClass]="{'active': activeOption==='address'}" (click)="getCustomerAddress(0, 'address')">🔒 Shipping/Billing Address</button>
+                <button class="tab" routerLink="/profile/address" [ngClass]="{'active': activeOption==='address'}" (click)="getCustomerAddress(0, 'address')">🔒 Shipping/Billing Address</button>
             </div>
 
 
@@ -202,9 +202,6 @@
         <div class="card menusMobile flex justify-content-center">
             <p-panelMenu [model]="menuMobile" styleClass="w-full md:w-20rem"></p-panelMenu>
         </div>
-
-
-
 
 
 
@@ -636,7 +633,6 @@
                                 <p-sortIcon field="date"/>
                             </th>
                             <th>Status</th>
-                            <th>Valid Until</th>
                             <th pSortableColumn="hvat_amount">
                                 Total VAT excl
                                 <p-sortIcon field="hvat_amount"/>
@@ -655,7 +651,6 @@
                             <td>{{offer.order_id}}</td>
                             <td>{{offer.date | date: 'dd/MM/yyyy'}}</td>
                             <td>{{offer.status}}</td>
-                            <td></td>
                             <td>{{offer.hvat_amount}}</td>
                             <td>{{offer.total_amount}}</td>
                             <td class="pdfFile"><img src="assets/img/pdf.png" alt="" (click)="downloadPDF(offer, 'offer')"></td>
@@ -772,13 +767,13 @@
                 <div class="orders-header">
                     <div class="titleAddress">
 
-                        <button pButton size="small" class="addr-btn" icon="pi pi-upload" (click)="openAddressForm()">Shipping/Billing Address </button>
+                        <button pButton size="small" class="addr-btn" icon="pi pi-upload" (click)="openAddressForm()">New Shipping Address </button>
                     </div>
                     <input class="search-input" type="text" placeholder="Search by company name" (input)="searchAddress($event)"/>
                 </div>
 
                 <p-table
-                        [value]="listAddress"
+                        [value]="tabAddress"
                         [paginator]="true"
                         [rows]="15"
                         [rowsPerPageOptions]="[15, 20]">
@@ -930,8 +925,6 @@
                                 }
                             </select>
                         </div>
-
-
 
 
                         <div class="col-md-12 text-center containerSubmit">
@@ -1362,6 +1355,7 @@
 
         </div>
     </div>
+
 
 
 

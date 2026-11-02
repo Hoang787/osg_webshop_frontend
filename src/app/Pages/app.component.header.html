@@ -109,8 +109,40 @@
 
             <div class="nav-item">
                 <a class="nav-link" *ngIf="!isAuthenticated" (click)="webshop()"> WebShop <img src="assets/img/achats.png" alt=""/></a>
-                <a class="nav-link" *ngIf="isAuthenticated" routerLink="/profile"> My Account <img src="assets/img/user.png" alt=""/> </a>
 
+                <div class="menuAccount" *ngIf="isAuthenticated">
+                    <a class="nav-link" routerLink="/profile">
+                        My Account <img src="assets/img/user.png" alt=""/>
+                    </a>
+
+                    <div class="dropdown open" id="userDropdown">
+
+                        <div class="dropdown-header">
+                            <img class="avatar-lg" src="https://i.pravatar.cc/120?img=12" alt="Hizrian">
+                            <div>
+                                <div class="name">{{user.last_name}}</div>
+                                <a href="/profile" class="btn-profile">View Profile</a>
+                            </div>
+                        </div>
+
+                        <div class="divider"></div>
+                        <ul>
+                            <li> <a routerLink="/profile/orders" >Orders</a> </li>
+                            <li> <a routerLink="/profile/delivery" >Deliveries</a> </li>
+                            <li> <a routerLink="/profile/discounts" >Discounts</a> </li>
+                            <li> <a routerLink="/profile/invoices" >Invoices</a> </li>
+                            <li> <a routerLink="/profile/backorders" >BackOrders</a> </li>
+                            <li> <a routerLink="/profile/offers" >Offers</a> </li>
+                            <li> <a routerLink="/profile/address" >Address</a> </li>
+                            <li> <a routerLink="/profile/consignments">Consignments Stock</a> </li>
+                        </ul>
+                        <div class="divider"></div>
+                        <ul>
+                            <li><a class="logOut" (click)="logOut()">Logout</a></li>
+                        </ul>
+
+                    </div>
+                </div>
             </div>
 
             <div class="nav-item">

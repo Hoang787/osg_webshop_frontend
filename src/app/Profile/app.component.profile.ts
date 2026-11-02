@@ -1,12 +1,12 @@
 
 
-import {Component, ElementRef, inject, OnInit, ViewChild, viewChild} from '@angular/core';
+import {Component, DestroyRef, ElementRef, inject, OnInit, ViewChild, viewChild} from '@angular/core';
 import {HeaderComponent} from '../Pages/app.component.header';
 import {FooterComponent} from '../Pages/app.component.footer';
 import {CommonModule, DatePipe} from '@angular/common';
 import {Paginator, PaginatorState} from 'primeng/paginator';
 import {SessionAuthService} from '../Services/SessionAuthService';
-import {ActivatedRoute, Router} from '@angular/router';
+import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {UserService} from '../Services/UserService';
 import {TabsModule} from 'primeng/tabs';
 import {FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators} from '@angular/forms';
@@ -22,10 +22,19 @@ import {ConfirmationService, MenuItem, MessageService} from 'primeng/api';
 import {ConfirmDialogModule} from 'primeng/confirmdialog';
 import {Toast} from 'primeng/toast';
 import {PanelMenuModule} from 'primeng/panelmenu';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {switchMap, tap} from 'rxjs';
+
+
+type ProfileTab = 'orders' | 'deliveries' | 'discounts' | 'invoices'
+    | 'backorders' | 'offers' | 'address' | 'consignments' | 'wishlist';
+
+const VALID_TABS: ProfileTab[] = ['orders', 'deliveries', 'discounts', 'invoices',
+    'backorders', 'offers', 'address', 'consignments', 'wishlist'];
 
 
 @Component({
-    imports: [HeaderComponent, FooterComponent, CommonModule, Paginator, TabsModule, FormsModule, TableModule, FloatLabelModule, ProgressSpinner, ButtonDirective, Button, ReactiveFormsModule, DatePicker, DialogModule, ConfirmDialogModule, Toast, PanelMenuModule],
+    imports: [HeaderComponent, FooterComponent, CommonModule, Paginator, TabsModule, FormsModule, TableModule, FloatLabelModule, ProgressSpinner, ButtonDirective, Button, ReactiveFormsModule, DatePicker, DialogModule, ConfirmDialogModule, Toast, PanelMenuModule, RouterLink],
     selector: 'app-profile',
     standalone: true,
     styleUrl: './app.component.profile.css',
@@ -70,7 +79,8 @@ export class ProfileComponent implements OnInit {
     offers: any;
     listOffers: any;
 
-    addressCust: any
+    addressCust: any;
+    tabAddress: any;
     listAddress: any;
     editAddress: any;
 
@@ -96,6 +106,9 @@ export class ProfileComponent implements OnInit {
     checkInfo: any;
     addressBilling: any;
 
+    activeTab: ProfileTab = 'orders';
+    selectedTab: any;
+
 
     private exportColumns: ExportColumn<any>[] = [
         { key: 'orderNumber', header: 'Order Number' },
@@ -112,7 +125,7 @@ export class ProfileComponent implements OnInit {
     menuMobile?: MenuItem[];
 
 
-    constructor(private authService: SessionAuthService, private route: ActivatedRoute, private router: Router, private userService: UserService, private datePipe: DatePipe, private fb: FormBuilder, private exportService: ExportService, private dialogService: DialogService, private confirmationService: ConfirmationService, private messageService: MessageService) {
+    constructor(private authService: SessionAuthService, private route: ActivatedRoute, private router: Router, private userService: UserService, private datePipe: DatePipe, private fb: FormBuilder, private exportService: ExportService, private dialogService: DialogService, private confirmationService: ConfirmationService, private messageService: MessageService, private destroyRef: DestroyRef) {
 
         this.userService.getCountryLanguage().subscribe(data => {
 
@@ -130,6 +143,8 @@ export class ProfileComponent implements OnInit {
             zipCode: ['', Validators.required],
             country: ['', Validators.required]
         });
+
+
     }
 
 
@@ -146,14 +161,20 @@ export class ProfileComponent implements OnInit {
         console.log(this.dateTo);
         console.log(this.dateFrom);
 
-        this.authService.getCurrentUser().subscribe(data => {
-            this.user = data;
-        })
+        this.authService.getCurrentUser().pipe(
+            tap(user => {
+                this.user = user;
+                console.log(this.user);
+                this.getProfile(user);
+            }),
+            switchMap(() => this.route.paramMap),
+            takeUntilDestroyed(this.destroyRef)
+        ).subscribe(params => {
+            const tab = params.get('tab') ?? 'orders';
+            this.tabLoaders(tab);
+        });
 
-        console.log(this.user);
 
-        this.getProfile(this.user);
-        this.getOrdersByUser(0, "orders");
 
 
         this.menuMobile = [
@@ -222,8 +243,46 @@ export class ProfileComponent implements OnInit {
         ];
 
 
+        /*
+           this.route.queryParamMap.subscribe(params => {
+
+             this.selectedTab = Number(params.get('from') ?? 0);
+             console.log(this.selectedTab);
+           });  */
 
     }
+
+
+    private tabLoaders(tab: any) {
+
+        console.log(tab);
+        switch (tab) {
+            case 'delivery':
+                this.getDeliveriesByUser(0, 'delivery')
+                break;
+            case 'discounts':
+                this.getDiscountByUser(0, 'discounts')
+                break;
+            case 'invoices':
+                this.getInvoicesByUser(0, 'invoices')
+                break;
+            case 'backorders':
+                this.getBackOrdersByUser(0, 'backorders')
+                break;
+            case 'offers':
+                this.getOffersByUser(0, 'offers')
+                break;
+            case 'consignments':
+                this.getConsignment(0, 'consignments')
+                break;
+            case 'address':
+                this.getCustomerAddress(0, 'address')
+                break;
+            default:
+                this.getOrdersByUser(0, 'orders')
+                break;
+        }
+    };
 
 
     onPageChange(event: PaginatorState, value: any) {
@@ -275,6 +334,7 @@ export class ProfileComponent implements OnInit {
 
                 console.log(this.profile);
                 this.address = this.profile.address;
+                this.addressForm.patchValue({country: this.profile.address?.country});
             })
         } else {
             return;
@@ -413,7 +473,7 @@ export class ProfileComponent implements OnInit {
 
         this.activeOption = idButton;
         let userInfo: any = this.prepareUser(currentPage);
-
+        console.log(userInfo);
         this.loading = true;
 
         this.userService.getInvoices(userInfo).subscribe(data => {
@@ -421,6 +481,9 @@ export class ProfileComponent implements OnInit {
 
             this.invoices = this.listInvoices;
             this.totalRecords = data.totalRecords;
+
+            console.log(this.invoices);
+            console.log(this.listInvoices);
             this.value = 3;
 
             this.loading = false;
@@ -475,13 +538,14 @@ export class ProfileComponent implements OnInit {
         console.log(addressInfo);
 
         this.loading = true;
-        this.addressForm.patchValue({country: this.profile.address?.country});
 
         this.userService.getAddress(addressInfo).subscribe(data => {
             this.addressCust = data[0];
             this.listAddress = this.addressCust.shipping_addresses;
+            this.tabAddress = this.listAddress;
 
             console.log(this.addressCust);
+            console.log(this.tabAddress);
             this.value = 7;
             this.loading = false;
         })
@@ -531,7 +595,6 @@ export class ProfileComponent implements OnInit {
             this.orders = this.listOrders.filter((orderData: any) =>
                 orderData.order_number.toLowerCase().includes(keySearch.toLowerCase())
             );
-
         } else {
             this.orders = this.listOrders;
         }
@@ -603,7 +666,7 @@ export class ProfileComponent implements OnInit {
         console.log(this.listBackOrders);
         if(keySearch !== "") {
             this.backOrders = this.listBackOrders.filter((orderData: any) =>
-                orderData.order.order_number.toLowerCase().includes(keySearch.toLowerCase())
+                orderData.order.customer_ref.toLowerCase().includes(keySearch.toLowerCase())
             );
         } else {
             this.backOrders = this.listBackOrders;
@@ -635,13 +698,12 @@ export class ProfileComponent implements OnInit {
         console.log(this.addressCust);
 
         if (keySearch !== "") {
-            this.listAddress = this.listAddress.filter((addressData: any) =>
+            this.tabAddress = this.listAddress.filter((addressData: any) =>
                 addressData.name2.toLowerCase().includes(keySearch.toLowerCase())
             );
         } else {
-            this.listAddress = this.addressCust.shipping_addresses;
+            this.tabAddress = this.listAddress;
         }
-
     }
 
 
@@ -684,7 +746,6 @@ export class ProfileComponent implements OnInit {
 
 
     createModifyAddress() {
-
 
         let userAddress: any = {
             sessionId: this.user?.session_id,
@@ -996,7 +1057,6 @@ export class ProfileComponent implements OnInit {
 
     confirmDelete(address: any) {
 
-
         console.log(address);
 
         let userAddress: any = {
@@ -1011,7 +1071,6 @@ export class ProfileComponent implements OnInit {
         }
 
         console.log(userAddress);
-
 
         this.confirmationService.confirm({
 

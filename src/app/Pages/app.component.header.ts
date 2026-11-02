@@ -647,9 +647,6 @@ export class HeaderComponent implements OnInit {
     }
 
 
-
-
-
     checkProductDetails(product: any) {
 
         console.log(product);
@@ -677,7 +674,13 @@ export class HeaderComponent implements OnInit {
 
     chartView() {
         console.log("going to chart view");
-        this.router.navigate(['/chart']).then(r => '');
+        this.router.navigate(['/cart']).then(r => '');
+    }
+
+    logOut() {
+
+        this.authService.logoutUser();
+        this.router.navigateByUrl('/home');
     }
 
     protected readonly onfocus = onfocus;

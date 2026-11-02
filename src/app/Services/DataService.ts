@@ -47,7 +47,10 @@ export class DataService {
   downloadFile(fileInfo: any): Observable<Blob> {
 
       console.log(fileInfo);
-    return this.http.get(fileInfo, { responseType: 'blob' });
+      console.log(fileInfo.path);
+      let fileToDownload = "assets/" + fileInfo.path;
+
+      return this.http.get(fileToDownload, { responseType: 'blob' });
   }
 
 

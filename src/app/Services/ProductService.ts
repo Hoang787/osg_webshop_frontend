@@ -125,4 +125,16 @@ export class ProductService {
   }
 
 
+    getProductPrice(productInfo: any, category: any) {
+
+        let httpHeaders: HttpHeaders = new HttpHeaders();
+        httpHeaders = httpHeaders.set("Content-Type", "application/json");
+
+        let httpBody = JSON.stringify(productInfo);
+
+        return this.http.post(this.apiUrl + "/product/" + category.toLowerCase() + "/price", httpBody, {headers: httpHeaders});
+    }
+
+
+
 }

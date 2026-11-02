@@ -135,7 +135,13 @@ export const routes: Routes = [
         loadComponent: () =>
             import('./Profile/app.component.profile').then(m => m.ProfileComponent)
     },
-    { path: 'chart',
+    {
+        path: 'profile/:tab',
+        canActivate: [AuthGuard],
+        loadComponent: () =>
+            import('./Profile/app.component.profile').then(m => m.ProfileComponent)
+    },
+    { path: 'cart',
         canActivate: [AuthGuard],
         loadComponent: () =>
             import('./Chart/app.component.chart').then(m => m.ChartComponent)
