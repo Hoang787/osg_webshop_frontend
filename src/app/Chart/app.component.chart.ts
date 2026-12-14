@@ -182,8 +182,26 @@ export class ChartComponent implements OnInit {
 
 
     clearCart() {
-        this.cartService.clear();
-        this.calculateTotal();
+
+        this.confirmationService.confirm({
+
+            message: 'Do you want to clear the cart?',
+            header: 'Delete Confirmation',
+            icon: 'pi pi-info-circle',
+            acceptButtonStyleClass:"p-button-danger p-button-text",
+            rejectButtonStyleClass:"p-button-text p-button-text",
+            acceptIcon:"none",
+            rejectIcon:"none",
+
+            accept: () => {
+
+                this.cartService.clear();
+                this.calculateTotal();
+            },
+            reject: () => {
+                this.messageService.add({ severity: 'error', summary: 'Rejected', detail: "Keep shopping!" });
+            }
+        });
     }
 
     calculateTotal() {

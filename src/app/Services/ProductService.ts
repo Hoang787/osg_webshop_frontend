@@ -23,11 +23,10 @@ export class ProductService {
     let httpHeaders: HttpHeaders = new HttpHeaders();
     httpHeaders = httpHeaders.set("Content-Type", "application/json");
 
-    console.log("proceed");
+    console.log(categ);
     return new Promise((resolve: any, reject: any) => {
 
       try {
-
         this.http.get(this.apiUrl + "/product/" + categ.toLowerCase() + "/" + sku, {headers: httpHeaders}).subscribe(resp => {
           resolve(resp);
         });

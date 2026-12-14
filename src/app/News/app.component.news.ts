@@ -9,7 +9,7 @@ import {Paginator, PaginatorState} from 'primeng/paginator';
 
 
 @Component({
-  imports: [CommonModule, HeaderComponent, FooterComponent, FormsModule, Calendar, Paginator],
+  imports: [CommonModule, HeaderComponent, FooterComponent, FormsModule, Paginator],
   selector: 'app-news',
   standalone: true,
   styleUrl: './app.component.news.css',

@@ -1,4 +1,13 @@
-import {AfterViewInit, Component, ElementRef, HostListener, OnInit, ViewChild, viewChild} from '@angular/core';
+import {
+    AfterViewInit,
+    Component,
+    DestroyRef,
+    ElementRef,
+    HostListener,
+    OnInit,
+    ViewChild,
+    viewChild
+} from '@angular/core';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {NgForOf} from '@angular/common';
 import {GalleriaModule} from 'primeng/galleria';
@@ -36,6 +45,7 @@ import {UserService} from '../Services/UserService';
 import {CartService} from '../Services/CartService';
 import {ToastModule} from 'primeng/toast';
 import {environment} from "../Environments/environment";
+import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 
 
 
@@ -143,22 +153,24 @@ export class ProductDetailsComponent implements OnInit {
 
     productPrice: any;
 
-    constructor(private route: ActivatedRoute, private router: Router, private messageService: MessageService, private productService: ProductService, public dialogService: DialogService, private formBuilder: FormBuilder, private userService: UserService, private cartService: CartService,
+    constructor(private route: ActivatedRoute, private destroyRef: DestroyRef, private router: Router, private messageService: MessageService, private productService: ProductService, public dialogService: DialogService, private formBuilder: FormBuilder, private userService: UserService, private cartService: CartService,
                 private categoryService: CategoryService, private specsService: SpecificationsService, private productVisitedService: ProductVisitedService, private dataServices: DataService, private compareService: CompareService, private authService: SessionAuthService) {
     }
 
     ngOnInit(): void {
 
-        this.category = this.route.snapshot.paramMap.get('categ')!;
-        this.productId = this.route.snapshot.paramMap.get('id')!;
+        this.route.paramMap
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(params => {
+                this.category = params.get('categ');
+                this.productId = params.get('id');
+
+                this.getProductDetails();
+                this.productsVisited = this.productVisitedService.getRecent();
+            });
 
         console.log(this.productId);
         console.log(this.category);
-
-        this.getProductDetails();
-
-        this.productsVisited = this.productVisitedService.getRecent();
-        console.log(this.productsVisited);
 
 
         this.loginForm = this.formBuilder.group({
@@ -274,6 +286,7 @@ export class ProductDetailsComponent implements OnInit {
     getProductDetails() {
 
         this.loading = true;
+        console.log(this.category);
 
         this.productService.getProductById(this.category, this.productId).then(data => {
             this.product = data;

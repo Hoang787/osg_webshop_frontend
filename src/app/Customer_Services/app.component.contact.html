@@ -6,16 +6,15 @@
 <!-- Contact Section -->
 <section id="contact" class="contactSection">
 
-    <!-- Section Title -->
-    <div class="container section-title">
-        <h2>Contact</h2>
-        <p>Necessitatibus eius consequatur ex aliquid fuga eum quidem sint consectetur velit</p>
-    </div><!-- End Section Title -->
+    <header class="contact-intro">
+        <h1>Contact</h1>
+        <p>Questions about a tool, a quote or an order? Send us a message and our team will get back to you.</p>
+    </header>
 
 
     <div class="container">
 
-        <div class="row gy-4 mb-5">
+        <div class="row contactForm">
 
             <div class="col-lg-4 contactInfo">
 
@@ -27,106 +26,150 @@
                             B-1300 Wavre <br>
                             Belgium</p>
                     </div>
-                </div><!-- End Info Item -->
+                </div>
 
                 <div class="info-item d-flex">
                     <img src="assets/img/icons-phone.png" alt="Phone"/>
                     <div class="item">
                         <h5>Call Us</h5>
                         <div> Tel: +32 10 23 05 11 </div>
-                        <div> Fax: +32 10 23 05 31 </div>
                     </div>
-                </div><!-- End Info Item -->
+                </div>
 
                 <div class="info-item d-flex">
-                    <img src="assets/img/icons-email.png" alt="Email"/>
-                    <div class="item">
-                        <h5>Email Us</h5>
-                        <p>sales&#64;osgeurope.com</p>
+                    <re-captcha id="recaptcha" name="recaptcha" #recaptcha="ngModel" [(ngModel)]="token" required
+                                [class.is-invalid]="recaptcha.invalid && (recaptcha.dirty || recaptcha.touched)"></re-captcha>
+                    <div *ngIf="recaptcha.invalid && (recaptcha.dirty || recaptcha.touched)" class="invalid-feedback">
+                        <div *ngIf="recaptcha.errors?.['required']">This field is required.</div>
                     </div>
-                </div><!-- End Info Item -->
+                </div>
 
+                <p-toast />
 
             </div>
 
             <div class="col-lg-8">
-                <form action="forms/contact.php" method="post" class="email-form">
+                <form  [formGroup]="contactForm" (ngSubmit)="customerService()"  class="email-form">
                     <div class="row gy-4">
 
                         <div class="col-md-6">
-                            <label for="company" class="pb-2 labelName">First Name</label>
-                            <input type="text" name="company" id="company" class="form-control" required="">
+                            <label for="firstName" class="pb-2 labelName">First Name</label>
+                            <input type="text" formControlName="firstName" id="firstName" class="form-control"
+                                   [class.is-invalid]="contactForm.controls['firstName'].touched && contactForm.controls['firstName'].invalid">
+                            <div class="invalid-feedback">First name is required.</div>
                         </div>
 
                         <div class="col-md-6">
-                            <label for="name" class="pb-2 labelName">Last Name</label>
-                            <input type="text" class="form-control" name="name" id="name" required="">
+                            <label for="lastName" class="pb-2 labelName">Last Name</label>
+                            <input type="text" class="form-control" formControlName="lastName" id="lastName"
+                                   [class.is-invalid]="contactForm.controls['lastName'].touched && contactForm.controls['lastName'].invalid">
+                            <div class="invalid-feedback">  Last Name is required. </div>
                         </div>
 
                         <div class="col-md-6">
-                            <label for="email" class="pb-2 labelName">Company</label>
-                            <input type="email" name="email" id="email" class="form-control" required="">
+                            <label for="company" class="pb-2 labelName">Company</label>
+                            <input type="text" formControlName="company" id="company" class="form-control"
+                                   [class.is-invalid]="contactForm.controls['company'].touched && contactForm.controls['company'].invalid">
+                            <div class="invalid-feedback"> Company is required. </div>
                         </div>
 
                         <div class="col-md-6">
-                            <label for="telephone" class="pb-2 labelName">Email</label>
-                            <input type="text" class="form-control" name="telephone" id="telephone" required="">
+                            <label for="email" class="pb-2 labelName">Email</label>
+                            <input type="email" class="form-control" formControlName="email" id="email"
+                                   [class.is-invalid]="email.touched && email.invalid">
+
+                            <div class="invalid-feedback" *ngIf="email.touched && email.hasError('required')">
+                                Email is required.
+                            </div>
+
+                            <div class="invalid-feedback" *ngIf="email.touched && email.hasError('email')">
+                                Email is not in the right format.
+                            </div>
                         </div>
 
                         <div class="col-md-6">
-                            <label for="email" class="pb-2 labelName">Phone</label>
-                            <input type="email" name="email" id="email" class="form-control" required="">
+                            <label for="phone" class="pb-2 labelName">Phone</label>
+                            <input type="text" class="form-control" formControlName="phone" id="phone"
+                                   [class.is-invalid]="phone.touched && phone.invalid">
+
+                            <div class="invalid-feedback" *ngIf="phone.touched && phone.hasError('required')">
+                                Phone is required.
+                            </div>
+
+                            <div class="invalid-feedback" *ngIf="phone.touched && phone.hasError('pattern')">
+                                Phone is not in the right format.
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-6">
+                            <label for="street" class="pb-2 labelName">Street N°</label>
+                            <input type="text" class="form-control" formControlName="street" id="street"
+                                   [class.is-invalid]="contactForm.controls['street'].touched && contactForm.controls['street'].invalid">
+                            <div class="invalid-feedback"> Street is required. </div>
                         </div>
 
                         <div class="col-md-6">
-                            <label for="email" class="pb-2 labelName">Fax</label>
-                            <input type="email" name="email" id="email" class="form-control" required="">
+                            <label for="postalCode" class="pb-2 labelName">Postal Code</label>
+                            <input type="text" class="form-control" formControlName="postalCode" id="postalCode"
+                                   [class.is-invalid]="contactForm.controls['postalCode'].touched && contactForm.controls['postalCode'].invalid">
+                            <div class="invalid-feedback"> Postal code is required. </div>
                         </div>
 
                         <div class="col-md-6">
-                            <label for="telephone" class="pb-2 labelName">Street N°</label>
-                            <input type="text" class="form-control" name="telephone" id="telephone" required="">
-                        </div>
-
-
-                        <div class="col-md-6">
-                            <label for="telephone" class="pb-2 labelName">Postal Code</label>
-                            <input type="text" class="form-control" name="telephone" id="telephone" required="">
+                            <label for="city" class="pb-2 labelName">City</label>
+                            <input type="text" formControlName="city" id="city" class="form-control"
+                                   [class.is-invalid]="contactForm.controls['city'].touched && contactForm.controls['city'].invalid">
+                            <div class="invalid-feedback"> City is required. </div>
                         </div>
 
                         <div class="col-md-6">
-                            <label for="email" class="pb-2 labelName">City</label>
-                            <input type="email" name="email" id="email" class="form-control" required="">
-                        </div>
-
-                        <div class="col-md-6">
-                            <label for="telephone" class="pb-2 labelName">Country</label>
-                            <input type="text" class="form-control" name="telephone" id="telephone" required="">
+                            <label for="country" class="pb-2 labelName">Country</label>
+                            <select class="form-select" formControlName="country" id="country">
+                                <option value="" disabled>Select a country</option>
+                                @for (c of countries; track c.id) {
+                                    <option [value]="c.countryCode">{{ c.countryName }}</option>
+                                }
+                            </select>
+                            <div class="invalid-feedback" *ngIf="contactForm.controls['country'].touched && contactForm.controls['country'].hasError('required')">
+                                Country is required.
+                            </div>
                         </div>
 
                         <div class="col-md-12">
                             <label for="subject" class="pb-2 labelName">Subject</label>
-                            <input type="text" class="form-control" name="subject" id="subject" required="">
+                            <input type="text" class="form-control" formControlName="subject" id="subject"
+                                   [class.is-invalid]="contactForm.controls['subject'].touched && contactForm.controls['subject'].invalid">
+                            <div class="invalid-feedback"> Subject is required. </div>
                         </div>
 
                         <div class="col-md-12">
                             <label for="message" class="pb-2 labelName">Message</label>
-                            <textarea class="form-control" name="message" rows="10" id="message" required=""></textarea>
+                            <textarea class="form-control" formControlName="message" id="message" rows="10"
+                                      [class.is-invalid]="message.touched && message.invalid">
+            </textarea>
+
+                            <div class="invalid-feedback" *ngIf="message.touched && message.hasError('required')">
+                                Message is required.
+                            </div>
                         </div>
 
+
                         <div class="col-md-12 text-center containerSubmit">
-                            <button type="submit" class="btnSubmit">Send Message</button>
+                            <button type="submit" class="btnSubmit" [disabled]="contactForm.invalid || isSending">Send Message</button>
                         </div>
 
                     </div>
                 </form>
+
+
             </div><!-- End Contact Form -->
 
         </div>
 
     </div>
 
-</section><!-- /Contact Section -->
+</section>
 
 
 <app-footer></app-footer>

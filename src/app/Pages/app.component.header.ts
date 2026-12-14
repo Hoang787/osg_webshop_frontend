@@ -26,11 +26,12 @@ import {UserToken} from '../Class/UserToken';
 import {SessionAuthService} from '../Services/SessionAuthService';
 import {environment} from "../Environments/environment";
 import {CartService} from "../Services/CartService";
+import {DataService} from "../Services/DataService";
 
 
 
 @Component({
-    imports: [CommonModule, RouterLink, ReactiveFormsModule, Select, FormsModule, Dialog, AutoComplete, Popover, AvatarModule, ButtonModule, MegaMenuModule, DrawerModule, RippleModule, Divider, TieredMenuModule, Menu],
+    imports: [CommonModule, RouterLink, ReactiveFormsModule, Select, FormsModule, Dialog, AutoComplete, Popover, AvatarModule, ButtonModule, MegaMenuModule, DrawerModule, RippleModule, TieredMenuModule, Menu],
     selector: 'app-header',
     standalone: true,
     styleUrl: './app.component.header.css',
@@ -69,7 +70,7 @@ export class HeaderComponent implements OnInit {
 
     totalItems?: number;
 
-    constructor(private translateService: TranslateService, private productServices: ProductService, private router: Router, private formBuilder: FormBuilder,
+    constructor(private translateService: TranslateService, private productServices: ProductService, private router: Router, private formBuilder: FormBuilder, private dataServices: DataService,
                 private productVisitedService: ProductVisitedService, private userService: UserService, private authService: SessionAuthService, private cartService: CartService) {
 
         effect(() => {
@@ -102,176 +103,211 @@ export class HeaderComponent implements OnInit {
 
         this.menu = [
             {
+                id: 1,
                 label: 'Products',
                 routerLink: '/product',
                 items: [
                     {
                         label: 'Taps',
+                        description: "Cutting &amp; forming taps for every thread",
+                        img: 'assets/img/p-taps.png',
                         routerLink: 'product/taps'
                     },
                     {
                         label: 'Drills',
+                        description: "Carbide, HSS and coolant-through drills",
+                        img: 'assets/img/p-drills.png',
                         routerLink: 'product/drills'
                     },
                     {
                         label: 'EndMills',
+                        description: "Roughing, finishing and high-feed",
+                        img: 'assets/img/p-enddrills.png',
                         routerLink: 'product/endmills'
                     },
                     {
                         label: 'Reamers',
+                        description: "Precision hole finishing",
+                        img: 'assets/img/p-reamers.png',
                         routerLink: 'product/reamers'
                     },
                     {
                         label: 'Indexables',
+                        description: "Inserts and tool bodies",
+                        img: 'assets/img/p-indexables.png',
                         routerLink: 'product/indexables'
                     },
                     {
                         label: 'Gauges',
+                        description: "Thread and plug gauges",
+                        img: 'assets/img/p-gauges.png',
                         routerLink: 'product/gauges'
                     },
                     {
-                        label: 'Regrinding',
-                        routerLink: '/regrinding'
+                        label: 'Cold Forming',
+                        description: "Rolling dies and forming tools",
+                        img: 'assets/img/dies.png',
+                        routerLink: 'dies'
                     },
                     {
-                        label: 'Cold Forming',
-                        routerLink: '/dies'
+                        label: 'Regrinding',
+                        description: "Restore tools to original performance",
+                        img: 'assets/img/regrinding.png',
+                        routerLink: 'regrinding'
                     }
                 ]
             },
             {
-                label: 'Catalogs',
+                id: 2,
+                label: 'Literature',
                 routerLink: '/catalogs',
                 items: [
                     {
                         label: 'Taps',
-                        routerLink: '/taps'
+                        routerLink: 'catalogs/taps'
                     },
                     {
                         label: 'Drills',
-                        routerLink: '/drills'
+                        routerLink: 'catalogs/drills'
                     },
                     {
                         label: 'EndMills',
-                        routerLink: '/mills'
+                        routerLink: 'catalogs/mills'
                     }
                     , {
                         label: 'Threads',
-                        routerLink: '/threads'
+                        routerLink: 'catalogs/threads'
                     },
                     {
                         label: 'Indexables',
-                        routerLink: '/indexables'
+                        routerLink: 'catalogs/indexables'
                     },
                     {
                         label: 'Reamers',
-                        routerLink: '/reamers'
+                        routerLink: 'catalogs/reamers'
                     },
                     {
                         label: 'Gauges',
-                        routerLink: '/gauges'
+                        routerLink: 'catalogs/gauges'
                     },
                     {
-                        label: 'Cold Forming',
-                        routerLink: 'dies'
+                        label: 'Rolling dies',
+                        routerLink: 'catalogs/dies'
                     },
                     {
-                        label: 'Industrial Solutions',
-                        routerLink: '/industrialSolutions'
+                        label: 'Regrinding',
+                        routerLink: 'catalogs/regrinding'
                     }
                 ]
             },
             {
+                id: 3,
                 label: 'Industries',
                 routerLink: '/industry',
                 items: [
                     {
                         label: 'Automotive',
-                        routerLink: 'automotive'
+                        img: 'assets/img/autoMenu.jpg',
+                        routerLink: 'industry/automotive'
                     },
                     {
                         label: 'Die and Mold',
-                        routerLink: 'dieAndMold'
+                        img: 'assets/img/moldMenu.jpg',
+                        routerLink: 'industry/mold & die'
                     },
                     {
                         label: 'Aerospace',
-                        routerLink: 'aerospace'
+                        img: 'assets/img/avionMenu.jpg',
+                        routerLink: 'industry/aerospace'
                     },
                     {
                         label: 'Energy',
-                        routerLink: 'energy'
+                        img: 'assets/img/energyMenu.jpg',
+                        routerLink: 'industry/energy'
                     },
                     {
                         label: 'Medical',
-                        routerLink: 'medical'
+                        img: 'assets/img/hospitalMenu.jpg',
+                        routerLink: 'industry/medical'
                     },
                     {
                         label: 'Heavy Industry',
-                        routerLink: 'heavyIndustry'
+                        img: 'assets/img/heavyMenu.jpg',
+                        routerLink: 'industry/heavy industry'
                     }
                 ]
             },
             {
+                id: 4,
                 label: 'About OSG',
                 routerLink: '/aboutOSG',
                 items: [
                     {
                         label: 'Company Outline',
+                        img: 'assets/img/compOutLine.jpg',
                         routerLink: '/history'
                     },
                     {
                         label: 'OSG Europe',
+                        img: 'assets/img/networks.jpg',
                         routerLink: '/factory'
                     },
                     {
-                        label: 'Investors',
-                        routerLink: '/investors'
-                    },
-                    {
-                        label: 'Procurement Activities',
-                        routerLink: '/activities'
-                    },
-                    {
-                        label: 'Careers',
-                        routerLink: '/careers'
+                        label: 'Members',
+                        img: 'assets/img/members.jpg',
+                        routerLink: '/members'
                     }
                 ]
             },
             {
+                id: 5,
                 label: 'Group Members',
-                routerLink: '/members',
+                routerLink: '/map',
                 items: [
                     {
+                        label: 'WEXO',
+                        img: 'assets/img/WEXOLogo.jpg',
+                        routerLink: 'members/wexo'
+                    },
+                    {
+                        label: 'SOMTA',
+                        img: 'assets/img/SOMTALogo.jpg',
+                        routerLink: 'members/somta'
+                    },
+                    {
                         label: 'BASS GMBH',
-                        routerLink: 'bass'
-                    },
-                    {
-                        label: 'BRUNSWICK TOOLING',
-                        routerLink: '/brunswick'
-                    },
-                    {
-                        label: 'NEXAM Aircraft',
-                        routerLink: '/nexam'
+                        img: 'assets/img/BASSLogo.jpg',
+                        routerLink: 'members/bass'
                     },
                     {
                         label: 'FIUDI',
-                        routerLink: '/fiudi'
+                        img: 'assets/img/FIUDILogo.jpg',
+                        routerLink: 'members/fiudi'
                     },
                     {
-                        label: 'OSG EX-CELL-O',
-                        routerLink: '/excello'
+                        label: 'NEXAM',
+                        img: 'assets/img/NEXAMLogo.jpg',
+                        routerLink: 'members/nexam'
                     },
                     {
                         label: 'Vischer & Bolli AG',
-                        routerLink: '/vischer'
+                        img: 'assets/img/VISCHERLogo.jpg',
+                        routerLink: 'members/vischer-boli-ag'
                     },
                     {
-                        label: 'SOMTA Tools',
-                        routerLink: '/somta'
+                        label: 'OSG EX-CELL-O',
+                        img: 'assets/img/EXCELLOLogo.jpg',
+                        routerLink: 'members/osg-ex-cell-o'
                     },
                     {
-                        label: 'WEXO TOOLS',
-                        routerLink: '/wexo'
+                        label: 'CONTOUR',
+                        img: 'assets/img/CONTOURLogo.jpg',
+                        routerLink: 'members/contour'
+                    },
+                    {
+                        label: 'BRUNSWICK Tooling',
+                        img: 'assets/img/BRUNSWICKLogo.jpg',
+                        routerLink: 'members/brunswick-tooling'
                     }
                 ]
             }
@@ -313,59 +349,86 @@ export class HeaderComponent implements OnInit {
                 ],
                 column3: [
                     {
-                        label: 'Regrinding',
-                        routerLink: '/regrinding'
-                    },
-                    {
                         label: 'Cold Forming',
                         routerLink: '/dies'
                     },
-
+                    {
+                        label: 'Regrinding',
+                        routerLink: '/regrinding'
+                    }
                 ]
             },
             {
-                label: "Catalogs",
+                label: "Literature",
                 routerLink: '/catalogs',
                 column1 : [
                     {
+                        label: 'Main Catalog',
+                        routerLink: '/catalogs/main catalog'
+                    },
+                    {
                         label: 'Taps',
-                        routerLink: '/taps'
+                        routerLink: '/catalogs/taps'
                     },
                     {
                         label: 'Drills',
-                        routerLink: '/drills'
+                        routerLink: '/catalogs/drills'
                     },
                     {
                         label: 'EndMills',
-                        routerLink: '/mills'
-                    }
+                        routerLink: '/catalogs/end mills'
+                    },
+                    {
+                        label: 'Thread Mills',
+                        routerLink: '/catalogs/thread mills'
+                    },
+                    {
+                        label: 'Indexables Drilling',
+                        routerLink: '/catalogs/indexables drilling'
+                    },
                 ],
                 column2: [
                     {
-                        label: 'Threads',
-                        routerLink: '/threads'
-                    },
-                    {
-                        label: 'Indexables',
-                        routerLink: '/indexables'
+                        label: 'Indexables Milling',
+                        routerLink: '/catalogs/indexables milling'
                     },
                     {
                         label: 'Reamers',
-                        routerLink: '/reamers'
+                        routerLink: '/catalogs/reamers'
                     },
+                    {
+                        label: 'Gauges',
+                        routerLink: '/catalogs/gauges'
+                    },
+                    {
+                        label: 'Rolling Dies',
+                        routerLink: '/catalogs/dies'
+                    },
+                    {
+                        label: 'Somta',
+                        routerLink: '/catalogs/somta'
+                    },
+                    {
+                        label: 'SHAPE IT',
+                        routerLink: '/catalogs/shape it'
+                    }
                 ],
                 column3: [
                     {
-                        label: 'Gauges',
-                        routerLink: '/gauges'
+                        label: 'Spindle Tooling',
+                        routerLink: '/catalogs/spindle tooling'
                     },
                     {
-                        label: 'Cold Forming',
-                        routerLink: 'dies'
+                        label: 'Regrinding',
+                        routerLink: '/catalogs/regrinding'
+                    },
+                    {
+                        label: 'Corporate Profile',
+                        routerLink: '/catalogs/corporate profile'
                     },
                     {
                         label: 'Industrial Solutions',
-                        routerLink: '/industrialSolutions'
+                        routerLink: '/catalogs/industrial solutions'
                     }
                 ]
             },
@@ -379,29 +442,67 @@ export class HeaderComponent implements OnInit {
             },
             {
                 label: 'Group Members',
-                routerLink: '/members',
-            },
-            {
-                label: 'News',
-                routerLink: '/news',
-            },
-            {
-                label: 'Careers',
-                routerLink: '',
+                routerLink: '/map',
                 column1 : [
                     {
-                        label: 'Jobs',
-                        routerLink: '/careers'
+                        label: 'WEXO',
+                        routerLink: '/members/wexo'
                     },
                     {
-                        label: 'Benefits',
-                        routerLink: '/benefits'
+                        label: 'SOMTA',
+                        routerLink: '/members/somta'
+                    },
+                    {
+                        label: 'BASS GMBH',
+                        routerLink: '/members/bass'
+                    }
+                ],
+                column2: [
+                    {
+                        label: 'FIUDI SRL',
+                        routerLink: '/members/fiudi'
+                    },
+                    {
+                        label: 'NEXAM',
+                        routerLink: '/members/nexam'
+                    },
+                    {
+                        label: 'CONTOUR',
+                        routerLink: '/members/contour'
+                    },
+
+                ],
+                column3: [
+                    {
+                        label: 'OSG EX-CELL-O',
+                        routerLink: '/members/osg-ex-cell-o'
+                    },
+                    {
+                        label: 'Vischer & Bolli AG',
+                        routerLink: '/members/vischer-boli-ag'
+                    },
+                    {
+                        label: 'Brunswick Tooling',
+                        routerLink: '/members/brunswick-tooling'
                     }
                 ],
             }
+            /*  {
+                label: 'Careers',
+                routerLink: '',
+                column1 : [
+                  {
+                    label: 'Jobs',
+                    routerLink: '/careers'
+                  },
+                  {
+                    label: 'Benefits',
+                    routerLink: '/benefits'
+                  }
+                ],
+              } */
 
         ];
-
 
 
         this.menuOptionsMobile = [
@@ -447,7 +548,7 @@ export class HeaderComponent implements OnInit {
                 ]
             },
             {
-                label: 'Catalogs',
+                label: 'literature',
                 icon: 'pi pi-file',
                 items: [
                     {
@@ -516,26 +617,10 @@ export class HeaderComponent implements OnInit {
                         label: 'SOMTA Tools',
                         routerLink: '/somta'
                     },
-                    {
-                        label: 'WEXO TOOLS',
-                        routerLink: '/wexo'
-                    }
+
                 ]
             },
-            {
-                label: 'Careers',
-                icon: 'pi pi-file-edit',
-                items: [
-                    {
-                        label: 'Jobs',
-                        routerLink: '/members'
-                    },
-                    {
-                        label: 'Benefits',
-                        routerLink: '/brunswick'
-                    }
-                ]
-            }
+
         ];
 
         this.menuLanguages = [
@@ -571,8 +656,7 @@ export class HeaderComponent implements OnInit {
     }
 
 
-
-    closeCallback(e: any): void {
+    closeDrawer(e: any): void {
         this.drawerRef.close(e);
     }
 
@@ -682,6 +766,25 @@ export class HeaderComponent implements OnInit {
         this.authService.logoutUser();
         this.router.navigateByUrl('/home');
     }
+
+
+    downloadMainCatalog() {
+
+        let mainCatalog = {
+            name: "OSG Catalog",
+            path: "assets/files/CAT-IX-UK-LINKS.pdf"
+        }
+
+        this.dataServices.downloadFile(mainCatalog).subscribe((blob) => {
+            const a = document.createElement('a');
+            const objectUrl = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
+            a.href = objectUrl;
+            a.download = mainCatalog.name.replace(/\s*vol\.?\s*\d+/gi, '').replace(/[\\/:*?"<>|]/g, '').trim();
+            a.click();
+            URL.revokeObjectURL(objectUrl);
+        });
+    }
+
 
     protected readonly onfocus = onfocus;
 }

@@ -51,3 +51,4 @@ dist/
 # Library files
 node_modules/
 src/assets/img/
+src/assets/files/

@@ -132,10 +132,7 @@
               <div class="sp-price__main">
                   <span class="sp-price__value" *ngIf="isAuthenticated">€ {{productPrice?.unit_price }}</span>
                   <span class="sp-price__unit" *ngIf="isAuthenticated">per unit, excl. VAT</span>
-                  <button type="button" class="sp-wishlist" aria-pressed="false" *ngIf="isAuthenticated">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
-                      Add to wishlist
-                  </button>
+
               </div>
               <div class="sp-price__deal">
 
@@ -176,8 +173,8 @@
           </div>
 
           <div class="sp-total" aria-live="polite">
-              <span class="sp-total__line" *ngIf="isAuthenticated">1 × €{{productPrice?.std_unit_pricescg }}</span>
-              <span *ngIf="isAuthenticated">Subtotal <strong class="sp-total__value">€{{productPrice?.std_unit_pricescg }}</strong></span>
+              <span class="sp-total__line" *ngIf="isAuthenticated">{{quantity}} × €{{productPrice?.std_unit_pricescg }}</span>
+              <span *ngIf="isAuthenticated">Subtotal <strong class="sp-total__value">€{{productPrice?.std_unit_pricescg * quantity | number: '1.0-2' }}</strong></span>
           </div>
 
           <div class="sp-footer">

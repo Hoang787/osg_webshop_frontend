@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import {AuthGuard} from "./Services/AuthGuardService";
+import {IndustryComponent} from "./Industry/app.component.industry";
 
 
 export const routes: Routes = [
@@ -28,6 +29,11 @@ export const routes: Routes = [
         path: 'industry',
         loadComponent: () =>
             import('./Industry/app.component.domain').then(m => m.DomainComponent)
+    },
+    {
+        path: 'industry/:domain',
+        loadComponent: () =>
+            import('./Industry/app.component.industry').then(m => m.IndustryComponent)
     },
     {
         path: 'automotive',
@@ -95,7 +101,17 @@ export const routes: Routes = [
             import('./Member/app.component.member').then(m => m.MemberComponent)
     },
     {
+        path: 'members/:member',
+        loadComponent: () =>
+            import('./Member/app.component.member').then(m => m.MemberComponent)
+    },
+    {
         path: 'catalogs',
+        loadComponent: () =>
+            import('./Catalogs/app.component.catalog').then(m => m.CatalogComponent)
+    },
+    {
+        path: 'catalogs/:category',
         loadComponent: () =>
             import('./Catalogs/app.component.catalog').then(m => m.CatalogComponent)
     },

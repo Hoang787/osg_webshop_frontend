@@ -24,4 +24,25 @@ export class FactoriesService {
     return this.http.get(this.apiUrl + "/factories", { headers: httpHeaders});
   }
 
+
+
+    getAllMembers() {
+
+        let httpHeaders: HttpHeaders = new HttpHeaders();
+        httpHeaders = httpHeaders.set("Content-Type", "application/json");
+
+        return new Promise((resolve: any, reject: any) => {
+
+            try {
+
+                this.http.get(this.apiUrl + "/member", {headers: httpHeaders}).subscribe(resp => {
+                    resolve(resp);
+                });
+            } catch (error) {
+                reject(error);
+            }
+
+        });
+    }
+
 }

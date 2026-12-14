@@ -1,84 +1,214 @@
 
 
-
-
 <app-header></app-header>
 
 <div class="container">
 
-  <div class="row section-catalog">
 
-    <div class="menuMobile flex justify-center">
-      <p-panelmenu [model]="menuMobile" class="w-full md:w-80"></p-panelmenu>
-    </div>
+  <header class="page-header">
+    <div class="page-header__inner">
 
-    <div class="col-lg-3 col-xs-2 catalog_menu">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="#">Home</a></li>
+          <li><span aria-current="page">Catalogs &amp; brochures</span></li>
+        </ol>
+      </nav>
 
-      <p-menu [model]="items" class="flex justify-center" styleClass="w-full md:w-60">
+      <div class="page-header__row">
 
-          <ng-template #start>
-            <span class="inline-flex items-center gap-1 px-2 py-2 menu_title">
-             <span class="text-xl font-semibold text-center">
-                <h5 class="">Categories</h5>
-             </span>
-            </span>
-          </ng-template>
+        <div class="page-header__text">
+          <h1 class="page-title">Catalogs &amp; brochures</h1>
+          <p class="page-intro">Browse online, present, or download the PDF of every OSG catalog and product brochure.</p>
+        </div>
 
-          <ng-template #submenuheader let-item>
-            <a class="menu_header" [href]="item.routerLink">
-             <span class="font-bold">{{ item.label }}</span>
-            </a>
-          </ng-template>
-
-          <ng-template #item let-item>
-            <a pRipple class="flex items-center p-menu-item-link" [href]="item.routerLink">
-             <span class="ml-2">{{ item.label }}</span>
-            </a>
-          </ng-template>
-
-      </p-menu>
-
-    </div>
-
-
-    <div class="col-lg-9 col-xs-7 catalogOSG">
-
-      <div class="card-catalog justify-content-center" *ngFor="let item of catalogs">
-        <p-panel header="{{ item.title }}">
-          <img src="assets/img/{{ item.imgsrc }}" alt=""/>
-          <div class="panel-details">
-            <img src="assets/img/book-icon.svg" alt="" (click)="viewPdf(item)"/>
-            <img src="assets/img/video-icon.svg" alt="" (click)="openVideo(item)"/>
-            <img src="assets/img/download.svg" class="imgDownload" alt="" (click)="downloadPdf(item)"/>
+        <div class="search">
+          <label for="doc-search">Search documents</label>
+          <div class="search__field">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+            <input id="doc-search" type="search" placeholder="Forming taps, HY-PRO, stainless…" autocomplete="off"
+                   [value]="search()"
+                   (input)="onSearch($event)" />
           </div>
-          <div class="panel-content">
-            {{ item.description }}
-          </div>
-        </p-panel>
-      </div>
+        </div>
 
-      <div class="card justify-center">
-        <p-paginator (onPageChange)="onPageChange($event)" [rows]="rows" [totalRecords]="totalRecords"/>
       </div>
     </div>
+  </header>
 
 
-    <div #pdfViewer class="panelPDF" *ngIf='showing'>
 
-      <ngx-doc-viewer
-        [url]="sourcePDF"
-        viewer="pdf"
-        style="width: 100%; height: 65vw;"
-      ></ngx-doc-viewer>
-    </div>
 
-    <div *ngIf="showVideo" #panelVideo class="panelVideo">
-      <video width="100%" height="100%" autoplay controls>
-        <source src="assets/videos/IDS-Messevideo-NEU.mp4" type="video/mp4">
-      </video>
-    </div>
 
+  <main class="layout">
+
+
+      <nav class="sidebar" aria-label="Categories">
+
+          <div class="cat-group">
+              <h5>Catalogs</h5>
+              <ul>
+                  <li><button (click)="getCategory('Main Catalog')"  class="cat-btn" [class.active]="selected === 'main catalog'" data-filter="Main Catalog" aria-pressed="false"><span>Main catalog</span><span class="cat-btn__count"></span></button></li>
+              </ul>
+          </div>
+
+          <div class="cat-group">
+              <h5>Products</h5>
+              <ul>
+                  <li><button class="cat-btn" [class.active]="selected === 'taps'" data-filter="Taps" (click)="getCategory('Taps')" aria-pressed="false"><span>Taps</span><span class="cat-btn__count"></span></button></li>
+                  <li><button class="cat-btn" [class.active]="selected === 'drills'" (click)="getCategory('Drills')" aria-pressed="false"><span>Drills</span><span class="cat-btn__count"></span></button></li>
+                  <li><button class="cat-btn" [class.active]="selected === 'end mills'" data-filter="End Mills" (click)="getCategory('End Mills')" aria-pressed="false"><span>End Mills</span><span class="cat-btn__count"></span></button></li>
+                  <li><button class="cat-btn" [class.active]="selected === 'thread mills'" data-filter="Threads" (click)="getCategory('Thread Mills')" aria-pressed="false"><span>Thread Mills</span><span class="cat-btn__count"></span></button></li>
+                  <li><button class="cat-btn" [class.active]="selected === 'reamers'" data-filter="Reamers" (click)="getCategory('Reamers')" aria-pressed="false"><span>Reamers</span><span class="cat-btn__count"></span></button></li>
+
+                  <li class="filter-btn--parent">
+                      <button type="button" class="cat-btn filter-btn" data-filter="Indexables" aria-pressed="false" aria-expanded="false" aria-controls="indexables-sub">
+                          Indexables
+                          <svg class="filter-btn__chevron" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                              <path d="M9 6l6 6-6 6"/>
+                          </svg>
+                      </button>
+
+                      <div class="filters__sub" role="group" aria-label="Indexables sub-families">
+                          <button type="button" class="cat-btn filter-btn--sub"
+                                  [class.active]="selected === 'indexables drilling'"
+                                  (click)="getCategory('Indexables Drilling')">Drilling
+                          </button>
+                          <button type="button" class="cat-btn filter-btn--sub"
+                                  [class.active]="selected === 'indexables milling'"
+                                  (click)="getCategory('Indexables Milling')">Milling
+                          </button>
+                      </div>
+                  </li>
+
+                  <li><button class="cat-btn" [class.active]="selected === 'gauges'" data-filter="Gauges" (click)="getCategory('Gauges')" aria-pressed="false"><span>Gauges</span><span class="cat-btn__count"></span></button></li>
+                  <li><button class="cat-btn" [class.active]="selected === 'dies'" data-filter="Dies" (click)="getCategory('Dies')" aria-pressed="false"><span>Dies</span><span class="cat-btn__count"></span></button></li>
+              </ul>
+          </div>
+
+          <div class="cat-group">
+              <h5>Corporate OSG</h5>
+              <ul>
+                  <li><button class="cat-btn" [class.active]="selected === 'somta'" data-filter="Somta" aria-pressed="false" (click)="getCategory('Somta')"><span>Somta</span><span class="cat-btn__count"></span></button></li>
+                  <li><button class="cat-btn" [class.active]="selected === 'shape it'" data-filter="SHAPE IT" aria-pressed="false" (click)="getCategory('SHAPE IT')"><span>SHAPE IT</span><span class="cat-btn__count"></span></button></li>
+                  <li><button class="cat-btn" [class.active]="selected === 'spindle tooling'" data-filter="Spindle Tooling" aria-pressed="false" (click)="getCategory('Spindle Tooling')"><span>Spindle Tooling</span><span class="cat-btn__count"></span></button></li>
+                  <li><button class="cat-btn" [class.active]="selected === 'regrinding'" data-filter="Regrinding" aria-pressed="false" (click)="getCategory('Regrinding')"><span>Regrinding</span><span class="cat-btn__count"></span></button></li>
+                  <li><button class="cat-btn" [class.active]="selected === 'corporate profile'" data-filter="Corporate Profile" aria-pressed="false" (click)="getCategory('Corporate Profile')"><span>Corporate Profile</span><span class="cat-btn__count"></span></button></li>
+                  <li><button class="cat-btn" [class.active]="selected === 'industrial solutions'" data-filter="Industrial Solutions" aria-pressed="false" (click)="getCategory('Industrial solutions')"><span>Industrial solutions</span><span class="cat-btn__count"></span></button></li>
+              </ul>
+          </div>
+
+      </nav>
+
+
+    <section class="results" aria-label="Documents">
+
+      <div class="grid" id="grid">
+        <div data-cat="Main Catalog">
+
+          <article  *ngFor="let catalog of tableDisplay" class="article">
+
+            <div  *ngIf="catalog.name !== 'GUIDE TO TAP DRILL SIZES'" class="doc">
+
+               <div class="doc__body">
+
+                  <div class="doc-card__meta">
+                    <span class="badge badge--category">{{catalog.category}}</span>
+                    <time>{{catalog.date | date: 'dd/MM/yyyy'}} </time>
+                  </div>
+
+               <h3 class="doc__title">{{catalog.name}}</h3>
+               <p class="doc__desc">
+                 {{catalog.description}}
+               </p>
+
+               <div class="btn-row">
+
+                  <div class="btn-video" *ngIf="catalog.videos?.length > 1">
+                    <a *ngFor="let video of catalog.videos; index as i" href="{{video}}" class="btn-view" target="_blank">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8"/></svg>
+                    Video {{i + 1}}</a>
+                  </div>
+
+                 <div class="btn-video" *ngIf="catalog.videos?.length == 1">
+                    <a *ngFor="let video of catalog.videos; index as i" href="{{video}}" class="btn-view" target="_blank">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8"/></svg>
+                    Video </a>
+                 </div>
+
+                 <a *ngIf="catalog.path" (click)="downloadPdf(catalog)" class="btn-pdf"><i class="bi bi-download"></i> Download PDF</a>
+
+              </div>
+            </div>
+
+            <div class="doc__media">
+              <img src="{{catalog.image}}" alt="" />
+            </div>
+
+            </div>
+
+
+
+           <div *ngIf="catalog.category == 'Gauges' &&  catalog.name == 'GUIDE TO TAP DRILL SIZES'"  class="doc">
+
+             <div class="doc__body">
+
+               <div class="doc-card__meta">
+                  <span class="badge badge--category">{{catalog.category}}</span>
+                  <time>{{catalog.date | date: 'dd/MM/yyyy'}} </time>
+               </div>
+
+               <h3 class="doc__title">{{catalog.name}}</h3>
+               <p class="doc__desc">
+                   {{catalog.description}}
+               </p>
+
+              <div class="entry__body">
+                <div class="entry__content">
+
+                  <ul class="chart-grid">
+
+                    <ng-container *ngFor="let drill of catalog.drillGuild">
+                      <li *ngIf="drill.path">
+                          <a class="chart"  (click)="downloadPdf(drill)">
+                            <img class="chart__icon" src="assets/img/catalog/button_brochure_blue.png" alt=""/>
+                          <span class="chart__text"><span class="chart__name">{{drill.name}}</span>
+                          <span class="chart__meta">{{drill.date | date: 'dd/MM/yyyy'}}</span></span>
+                      </a>
+                      </li>
+                    </ng-container>
+
+                  </ul>
+
+                </div>
+              </div>
+            </div>
+
+             <div class="doc__media">
+               <img src="{{catalog.image}}" alt="" />
+             </div>
+
+           </div>
+
+          </article>
+
+
+        </div>
+      </div>
+
+      <p-paginator *ngIf="tableDisplay.length > 0" (onPageChange)="onPageChange($event)" [first]="first" [rows]="5" [totalRecords]="totalRecords" />
+
+    </section>
+  </main>
+
+
+  <div *ngIf="showVideo" #panelVideo class="panelVideo">
+    <video width="100%" height="100%" autoplay controls>
+      <source src="assets/videos/IDS-Messevideo-NEU.mp4" type="video/mp4">
+    </video>
   </div>
+
 
   <p-scrolltop [threshold]="100" icon="pi pi-arrow-up" [buttonProps]="{ severity: 'contrast', raised: true, rounded: true }"></p-scrolltop>
 </div>

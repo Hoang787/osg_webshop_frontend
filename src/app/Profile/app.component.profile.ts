@@ -27,10 +27,10 @@ import {switchMap, tap} from 'rxjs';
 
 
 type ProfileTab = 'orders' | 'deliveries' | 'discounts' | 'invoices'
-    | 'backorders' | 'offers' | 'address' | 'consignments' | 'wishlist';
+    | 'backorders' | 'offers' | 'address' | 'consignments';
 
 const VALID_TABS: ProfileTab[] = ['orders', 'deliveries', 'discounts', 'invoices',
-    'backorders', 'offers', 'address', 'consignments', 'wishlist'];
+    'backorders', 'offers', 'address', 'consignments'];
 
 
 @Component({
@@ -912,7 +912,6 @@ export class ProfileComponent implements OnInit {
                 { key: 'orderNumber', header: 'Order Number' },
                 { key: 'orderRef', header: 'Order Ref' },
                 { key: 'date', header: 'Date' },
-                { key: 'status', header: 'Status' },
                 { key: 'totalExclVat', header: 'Total VAT excl' },
                 { key: 'totalInclVat', header: 'Total VAT incl' },
             ];
@@ -924,7 +923,6 @@ export class ProfileComponent implements OnInit {
                 { key: 'orderRef', header: 'Order Ref' },
                 { key: 'invoiceNumber', header: 'Invoice Number' },
                 { key: 'date', header: 'Date' },
-                { key: 'status', header: 'Status' },
                 { key: 'package', header: 'Package' }
             ];
 
@@ -935,7 +933,6 @@ export class ProfileComponent implements OnInit {
                 { key: 'date', header: 'Date' },
                 { key: 'totalExclVat', header: 'Total VAT excl' },
                 { key: 'totalInclVat', header: 'Total VAT incl' },
-                { key: 'status', header: 'Status' },
             ];
 
         } else if (section == 4) {
@@ -958,7 +955,6 @@ export class ProfileComponent implements OnInit {
                 { key: 'quotationNumber', header: 'Quotation Number' },
                 { key: 'quotationRef', header: 'Quotation Ref Nr' },
                 { key: 'date', header: 'Date' },
-                { key: 'status', header: 'Status' },
                 { key: 'validUntil', header: 'Valid Until' },
                 { key: 'totalExclVat', header: 'Total VAT excl' },
                 { key: 'totalInclVat', header: 'Total VAT incl' },

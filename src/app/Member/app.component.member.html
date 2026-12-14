@@ -4,84 +4,70 @@
 
 <div class="container">
 
-  <div class="row">
-    <div class="col-lg-3 col-xs-2 catalog_menu">
 
-      <p-menu [model]="items" class="flex justify-center" styleClass="w-full md:w-60">
-
-        <ng-template #start>
-            <span class="inline-flex items-center gap-1 px-2 py-2 menu_title">
-             <span class="text-xl font-semibold text-center">
-                <h5 class="">Members</h5>
-             </span>
-            </span>
-        </ng-template>
-
-        <ng-template #submenuheader let-item>
-          <a class="menu_header" [href]="item.routerLink">
-            <span class="font-bold">{{ item.label }}</span>
-          </a>
-        </ng-template>
-
-        <ng-template #item let-item>
-          <a pRipple class="flex items-center p-menu-item-link" [href]="item.routerLink">
-            <span class="ml-2">{{ item.label }}</span>
-          </a>
-        </ng-template>
-
-      </p-menu>
-
+    <div class="container hero__inner">
+        <div class="hero__text">
+            <nav class="breadcrumb" aria-label="Brotkrumen">
+                <span>Members</span>
+                <span>/</span>
+                <span aria-current="page">{{member?.name}}</span>
+            </nav>
+        </div>
     </div>
 
 
-    <div class="col-lg-9 col-xs-7 member_content">
+    <div class="layout memberWrap">
 
-      <div class="section-title">
-        <h2>NEXAM & Aircraft</h2>
-      </div>
+        <div class="member_menu">
 
-      <div class="gy-4">
+            <aside class="members">
+                <div class="memberTitle">
+                    <h2>OSG Group Members</h2>
+                </div>
+                <nav aria-label="">
+                    <ul>
+                        <li *ngFor="let opt of members">
+                            <a (click)="viewMember(opt)" aria-current="page">{{opt.name}}</a>
+                        </li>
+                    </ul>
+                </nav>
+            </aside>
 
-        <div class="member_img">
-          <img src="assets/img/nexam_member.gif" class="img-fluid" alt="">
         </div>
 
 
-        <div class="col-lg-12 col-xs-7 member_description">
+        <div class="member_content">
 
-          <h3>NEXAM & Aircraft</h3>
-          <p class="fst-italic">
-            Willkommen bei Nexam, Ihrem zuverlässigen Partner im Flugzeugbau!
-          </p>
+            <div class="section-title">
+                <h2>{{member?.name}}</h2>
+            </div>
 
-          <p>
-            In einer Branche, in der höchste Präzision und makellose Ergebnisse gefordert sind, sind präzise und
-            gratfreie Löcher unerlässlich. Bei der Montage kommt es auf jedes Detail an, und wir sind Ihre Experten,
-            wenn es um erstklassiges Bohren und Reiben geht.
+            <div class="gy-4">
 
-            Unsere Fachkompetenz erstreckt sich über eine breite Palette von Technologien – von manuellen Maschinen bis
-            hin zu automatischen Bohreinheiten. Egal, ob Sie auf pneumatische oder elektrische Technologien setzen, wir
-            bieten maßgeschneiderte Lösungen, die Ihren Anforderungen gerecht werden. Unsere langjährige Erfahrung
-            ermöglicht es uns, präzise Bohrungen und makellose Oberflächen zu gewährleisten, um die strengsten
-            Qualitätsstandards zu erfüllen.
+                <div class="member_img">
+                    <img src="{{member?.image}}" class="img-fluid" alt="">
+                </div>
 
-            Darüber hinaus verstehen wir, dass der Flugzeugbetrieb weit über die Montage hinausgeht. Daher unterstützen
-            wir Sie auch mit individuell angepassten Lösungen für alle Aspekte von Wartung, Reparatur und Überholung
-            (MRO).
 
-            Seit 2015 sind wir stolzes Mitglied der OSG Group, was uns in die Lage versetzt, unsere Expertise und
-            hochwertigen Lösungen weltweit anzubieten. Unser Team von Fachleuten steht bereit, Sie bei Ihren
-            Herausforderungen im Flugzeugbau zu unterstützen.
-          </p>
+                <div class="member_description">
+
+                    <section class="intro">
+
+                        <p>{{member?.description}}</p>
+
+                    </section>
+
+                    <a class="btn btn--light" target="_blank" href="{{member?.link}}">
+                        More Information
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    </a>
+
+                </div>
+            </div>
+
         </div>
-      </div>
-
 
     </div>
-
-  </div>
-
 </div>
-
 
 <app-footer></app-footer>

@@ -104,7 +104,7 @@
             </div>
 
             <div class="nav-item">
-                <a class="nav-link" routerLink="/map" > Contact <img src="assets/img/contact.png" alt=""/></a>
+                <a class="nav-link" routerLink="/contact"> Contact <img src="assets/img/contact.png" alt=""/></a>
             </div>
 
             <div class="nav-item">
@@ -222,74 +222,167 @@
 
 <p-drawer #drawerRef [(visible)]="visibleDrawer">
     <ng-template #headless>
-        <div class="flex flex-col h-full">
-            <div class="row headerDrawer px-6 pt-4 shrink-0">
-                <img src="./assets/img/logo-transp.png" alt="" class="imglogo"/>
-                <p-button class="closeDrawer" type="button" (click)="closeCallback($event)" icon="pi pi-times" rounded="true" outlined="true" styleClass="h-6 w-6"></p-button>
+
+        <div class="sm-drawer" id="sm-drawer" role="dialog" aria-modal="true" aria-label="Main menu">
+
+            <!-- Level 1 -->
+            <div class="sm-l1">
+                <div class="sm-l1__head">
+                    <a class="sm-logo" href="/">
+                        <img src="assets/img/shapinglogo.jpg" alt="OSG">
+                    </a>
+                    <button class="sm-close" (click)="closeDrawer($event)" type="button" aria-label="Close menu" data-sm-close>
+                        <svg class="sm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                    </button>
+                </div>
+
+
+                <div class="sm-nav" aria-labelledby="sm-nav-label">
+                    <p class="sm-eyebrow" id="sm-nav-label">Menu</p>
+                    <ul>
+
+                        <li *ngFor="let optMenu of menu">
+
+                            <button class="sm-nav__link" type="button"
+                                    aria-expanded="false"
+                                    [attr.aria-controls]="'sm-panel-' + optMenu.id">
+                                {{ optMenu.label }}
+                                <svg class="sm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+                            </button>
+
+                        </li>
+
+                    </ul>
+                </div>
+
+                <div class="sm-l1__foot">
+
+                </div>
             </div>
 
-            <div class="overflow-y-auto">
-                <ul class="listMenu list-none m-0">
 
-                    <li>
-                        <div
-                                pRipple
-                                pStyleClass="@next"
-                                enterFromClass="hidden"
-                                enterActiveClass="animate-slidedown"
-                                leaveToClass="hidden"
-                                leaveActiveClass="animate-slideup"
-                                class="flex items-center justify-between text-surface-600 dark:text-surface-200 cursor-pointer p-ripple"
-                        >
-                            <h5 class="font-medium">Menu Principal</h5>
+
+            <!-- Level 2: Products -->
+            <ng-container *ngFor="let opt of menu">
+
+                <section *ngIf="opt.label == 'Products'" class="sm-l2" id="sm-panel-1" aria-labelledby="sm-lit-title">
+
+                    <div class="mm-head">
+                        <div>
+                            <h2>Products</h2>
+                            <p>Cutting, forming and measuring tools for every machining application.</p>
+                        </div>
+                        <a class="mm-more" href="/product">View all products →</a>
+                    </div>
+
+
+                    <ul class="mm-grid mm-grid--2">
+
+                        <li *ngFor="let optItem of opt.items">
+                            <a class="mm-tile mm-tile--product" href="{{optItem.routerLink}}">
+              <span class="mm-icon">
+                <img src="{{optItem.img}}" alt=""/>
+              </span>
+                                <span class="mm-tile-text"><strong>{{optItem.label}}</strong>
+              <span>{{optItem.description}}</span></span></a>
+                        </li>
+
+                    </ul>
+
+                </section>
+
+
+
+
+                <section *ngIf="opt.label == 'Literature'" class="sm-l2" id="sm-panel-2" aria-labelledby="sm-lit-title">
+
+                    <button class="sm-back" type="button" data-sm-back>
+                        <svg class="sm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Menu
+                    </button>
+
+                    <div class="sm-l2__head">
+                        <div>
+                            <h2 class="sm-l2__title" id="sm-lit-title">Literature</h2>
+                            <p class="sm-l2__sub">Browse or download our product catalogs</p>
+                        </div>
+                        <a class="sm-link-more" href="/catalogs">View all catalogs →</a>
+                    </div>
+
+                    <a class="sm-feature" (click)="downloadMainCatalog()">
+                        <img class="sm-feature__cover" src="assets/img/mainCatalog.jpg" alt="">
+                        <div class="sm-feature__body">
+                            <div class="sm-feature__title">Main Catalog</div>
+                        </div>
+                        <span class="sm-feature__cta">
+                    <svg class="sm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download
+          </span>
+                    </a>
+
+                    <div class="sm-groups">
+                        <div>
+                            <h3 class="sm-eyebrow">Products</h3>
+                            <ul class="sm-list">
+                                <li><a class="sm-card" href="catalogs/taps">Taps</a></li>
+                                <li><a class="sm-card" href="catalogs/drills">Drills</a></li>
+                                <li><a class="sm-card" href="catalogs/end mills">End Mills</a></li>
+                                <li><a class="sm-card" href="catalogs/thread mills">Thread Mills</a></li>
+                                <li><a class="sm-card" href="catalogs/indexables">Indexables</a></li>
+                                <li><a class="sm-card" href="catalogs/reamers">Reamers</a></li>
+                                <li><a class="sm-card" href="catalogs/gauges">Gauges</a></li>
+                                <li><a class="sm-card" href="catalogs/rolling dies">Rolling Dies</a></li>
+                            </ul>
+
+                        </div>
+                        <div class="sm-groups__col">
+
+                            <div>
+                                <h3 class="sm-eyebrow">Brands &amp; services</h3>
+                                <ul class="sm-list">
+                                    <li><a class="sm-card" href="catalogs/somta">Somta</a></li>
+                                    <li><a class="sm-card" href="catalogs/shape it">SHAPE IT</a></li>
+                                    <li><a class="sm-card" href="catalogs/spindle tooling">Spindle Tooling</a></li>
+                                    <li><a class="sm-card" href="catalogs/regrinding">Regrinding</a></li>
+                                    <li><a class="sm-card" href="catalogs/corporate profile">Corporate Profile</a></li>
+                                    <li><a class="sm-card" href="catalogs/industrial solutions">Industrial Solutions</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                </section>
+
+                <!-- Level 2: other panels – same structure, fill in your links -->
+                <section *ngIf="opt.label !== 'Literature' && opt.label !== 'Products'" class="sm-l2" id="sm-panel-{{ opt.id }}">
+                    <button class="sm-back" type="button" data-sm-back>‹ Menu</button><h2 class="sm-l2__title">{{opt.label}}</h2>
+
+                    <button class="sm-back" type="button" data-sm-back>
+                        <svg class="sm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Menu
+                    </button>
+
+                    <div class="sm-groups">
+
+                        <div>
+
+                            <ul class="sm-tiles">
+                                <li *ngFor="let optItem of opt.items">
+                                    <a class="sm-tile" href="{{optItem.routerLink}}">
+                                        <span class="sm-tile__media"><img src="{{optItem.img}}" alt=""></span>
+                                        <span class="sm-tile__name">{{optItem.label}}</span><svg class="sm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                                    </a>
+                                </li>
+                            </ul>
 
                         </div>
 
-                        <ul class="listSubMenu list-none p-0 m-0 overflow-hidden">
-                            <li *ngFor="let option of menu">
-
-                                <a pRipple  [href]="option.routerLink"  class="flex items-center cursor-pointer p-4 rounded-border text-surface-700 dark:text-surface-100 hover:bg-surface-100 dark:hover:bg-surface-700 duration-150 transition-colors p-ripple">
-                                    <span class="font-medium">{{ option.label }} <span class="arrow-menu"> > </span> </span>
-                                </a>
-
-                                <div class="subMegaMenu">
-                                    <div class="optMegaMenu">
-
-                                        <a *ngFor="let opt of option.items" class="" [href]="opt.routerLink">
-                                            <p>{{opt.label}}</p>
-                                        </a>
-
-                                    </div>
-                                </div>
-
-                            </li>
-                        </ul>
-
-                    </li>
-                </ul>
-
-                <p-divider layout="horizontal" />
-                <div class="SecondMenu">
-                    <div
-                            pRipple
-                            pStyleClass="@next"
-                            enterFromClass="hidden"
-                            enterActiveClass="animate-slidedown"
-                            leaveToClass="hidden"
-                            leaveActiveClass="animate-slideup"
-                            class="p-1 flex items-center justify-between text-surface-600 dark:text-surface-200 cursor-pointer p-ripple"
-                    >
-                        <h5 class="font-medium">New Catalogs</h5>
-
                     </div>
-                </div>
 
-            </div>
+                </section>
+            </ng-container>
+
         </div>
 
     </ng-template>
 </p-drawer>
-
 
 
 

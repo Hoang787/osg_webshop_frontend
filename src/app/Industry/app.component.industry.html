@@ -4,122 +4,100 @@
 
 <div class="container">
 
-  <div class="industry">
+    <div class="auto">
 
-    <div class="col-lg-12 col-xs-6 industry_description">
+        <!-- Hero -->
+        <section class="auto-hero">
+            <div class="auto-container auto-hero__inner">
+                <div class="auto-hero__text">
+                    <p class="auto-eyebrow"><a href="industry">Industries</a> / {{paramUrl}}</p>
+                    <h2 class="auto-hero__title">{{industry?.title}}</h2>
+                    <p class="auto-hero__lead">
+                        {{industry?.description2}}
+                    </p>
 
-      <h5>Cutting tool solutions that meet the changing needs of the automotive industry</h5>
-      <p> The automotive industry has evolved rapidly in recent years due to the development of new materials and technologies,
-        resulting in the need for sophisticated cutting tools that meet these new requirements.
-        OSG is constantly evolving and responding to changing needs with new innovations.
-        SG not only supplies high-performance cutting tools for the automotive industry but also offers customized application solutions for better processing with greater efficiency and longer durability.
-      </p>
+                </div>
+                <div class="auto-hero__media">
+                    <img src="{{industry?.imageTransp}}" alt="Wireframe render of a sports car viewed from the front" width="590" height="640">
+                </div>
+            </div>
+        </section>
 
     </div>
 
-    <div class="col-lg-12 col-xs-6">
-      <img src="assets/img/automotive.jpg" alt="" class="industry_img"/>
-    </div>
 
-  </div>
+    <section class="find-tools" aria-labelledby="find-tools-title">
+        <div class="find-tools__inner">
 
-  <div class="module">
+            <!-- Header -->
+            <header class="ft-header">
+                <div class="ft-header__text">
+                    <h2 id="find-tools-title">Find tools by component</h2>
+                    <p>Start from the part your machine makes or the material you cut. Each page shows recommended tools and proven application setups.</p>
+                </div>
 
-    <div class="row">
-      <div class="col-sm-6 col-sm-offset-3">
-        <h2 class="module-title font-alt">Our features</h2>
-        <div class="module-subtitle">A wonderful serenity has taken possession of my entire soul, like these sweet
-          mornings of spring which I enjoy with my whole heart.
-        </div>
+            </header>
 
-          <div class="engine-filters">
-            <a (click)="productsEngine($event)">Automotive</a>
-            <a (click)="productsEngine($event)">Cylinder Head</a>
-            <a (click)="productsEngine($event)">Crankshaft</a>
-            <a (click)="productsEngine($event)">Cast Iron</a>
-            <a (click)="productsEngine($event)">Alloy Steel</a>
-            <a (click)="productsEngine($event)">Aluminum</a>
-          </div>
+            <!-- Components -->
+            <section id="components" class="ft-section">
+                <div class="ft-section__head">
+                    <div>
+                        <h2>Components</h2>
+                    </div>
+                </div>
 
-      </div>
-
-    </div>
-
-    <div class="">
-
-      <div class="col-lg-12 col-md-6">
-        <div class="engine_img_container">
-          <img [src]="imgSelectTive" alt="Feature Image" class="engine_img">
-        </div>
-      </div>
+                <div class="ft-grid ft-grid--components">
 
 
-        <div class="field_items">
+                    <a class="card component-card" [ngClass]="{'active': selected === engine.name }" (click)="viewToolByEngine(engine)" *ngFor="let engine of industry?.engines">
 
-          <div class="field_item">
-            <div>
-              <a href=""><h5>Taraud VP-DC</h5></a>
-            </div>
-            <div>
-              <img src="assets/img/5600.jpg" alt=""/>
-            </div>
-            <div class="details_item">
-              <p>
-                VP-DC-MT : Design premium pour la fonte et l'aluminium ou la fonte d’aluminium.
-              </p>
-            </div>
-          </div>
+                        <div class="card__media">
+                            <img src="{{engine.image}}" alt="" width="330" height="127">
+                        </div>
+                        <div class="component-card__body">
+                            <div>
+                                <span class="component-card__title">{{engine.name}}</span>
+                            </div>
+                            <span class="card__go" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </span>
+                        </div>
+
+                    </a>
+
+                </div>
+            </section>
 
 
-          <div class="field_item">
-            <div>
-            <a href=""><h5>Taraud VP-DC</h5></a>
-            </div>
-            <div>
-              <img src="assets/img/11053.jpg" alt=""/>
-            </div>
-            <div class="details_item">
-              <p>
-                PHP: Foret U OSG PHOENIX de haute performance 3xD.
-              </p>
-            </div>
-          </div>
 
-          <div class="field_item">
-            <div>
-            <a href=""><h5>Taraud VP-DC</h5></a>
-            </div>
-            <div>
-              <img src="assets/img/78001.jpg" alt=""/>
-            </div>
-            <div class="details_item">
-              <p>
-                TRS-HO-3D 5D 10D : Ce foret carbure VHM avec 3 angles de coupe et refroidissement interne est
-                révolutionnaire pour l’usinage de l'acier.
-              </p>
-            </div>
-          </div>
+            <!-- Featured tools -->
+            <section id="tools" class="ft-section">
+                <div class="ft-section__head">
+                    <div>
+                        <h2>Featured tools</h2>
+                    </div>
 
-          <div class="field_item">
-            <div>
-            <a href=""><h5>Taraud VP-DC</h5></a>
-            </div>
-            <div>
-              <img src="assets/img/VG441.jpg" alt=""/>
-            </div>
-            <div class="details_item">
-              <p>
-                WXL: Fraises avec géométrie variable.
-              </p>
-            </div>
-          </div>
+                </div>
+
+
+                <div class="ft-grid ft-grid--tools">
+
+                    <a class="card tool-card"  *ngFor="let comp of components">
+                        <div class="card__media"><img src="{{comp.image}}" alt=""></div>
+                        <div class="tool-card__body">
+                            <span><span class="tool-card__name">{{comp.name}}</span><span class="tool-card__kind">{{comp.description}}</span></span>
+                        </div>
+                    </a>
+
+                </div>
+            </section>
 
         </div>
+    </section>
 
-    </div>
 
-  </div>
-  <p-scrolltop [threshold]="100" icon="pi pi-arrow-up" [buttonProps]="{ severity: 'contrast', raised: true, rounded: true }"></p-scrolltop>
+
+    <p-scrolltop [threshold]="100" icon="pi pi-arrow-up" [buttonProps]="{ severity: 'contrast', raised: true, rounded: true }"></p-scrolltop>
 </div>
 
 <app-footer></app-footer>

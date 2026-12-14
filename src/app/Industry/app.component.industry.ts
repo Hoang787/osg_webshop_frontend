@@ -1,90 +1,82 @@
-import {Component, ElementRef, OnInit, ViewChild} from '@angular/core';
+import {Component, DestroyRef, ElementRef, HostListener, OnInit, ViewChild} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {ScrollTopModule} from 'primeng/scrolltop';
 import {HeaderComponent} from '../Pages/app.component.header';
 import {FooterComponent} from '../Pages/app.component.footer';
+import {IndustryService} from '../Services/IndustryService';
+import {map} from 'rxjs';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {ActivatedRoute} from '@angular/router';
 
 @Component({
-  imports: [CommonModule, HeaderComponent, FooterComponent, ScrollTopModule],
-  selector: 'app-industry',
-  standalone:  true,
-  styleUrl: './app.component.industry.css',
-  templateUrl: './app.component.industry.html',
+    imports: [CommonModule, HeaderComponent, FooterComponent, ScrollTopModule],
+    selector: 'app-industry',
+    standalone:  true,
+    styleUrl: './app.component.industry.css',
+    templateUrl: './app.component.industry.html',
 
 })
 export class IndustryComponent implements OnInit {
 
-  @ViewChild('feature') feature! : ElementRef;
-  @ViewChild('fieldItem') fieldItems! : ElementRef;
 
-  images: any[] = [
-    {
-       name: "automotive",
-       type: ".jpg"
-    },
-    {
-      name: "cylinder_head",
-      type: ".jpg"
-    },
-    {
-      name: "cast_iron",
-      type: ".png"
-    },
-    {
-      name: "alloy_steel",
-      type: ".png"
-    },
-    {
-      name: "crankshaft",
-      type: ".jpg"
-    },
-    {
-      name: "aluminum",
-      type: ".png"
-    },
-  ]
+    industry: any;
+    components: any;
+    materials: any;
+    paramUrl: any;
+    selected: any;
 
-  imgSelectTive: any = "/assets/img/auto_" + this.images[0].name + this.images[0].type;
-  stateChange: number = 0;
+    constructor(private router: ActivatedRoute, private industryService: IndustryService, private destroyRef: DestroyRef) {
 
-  constructor() {
+        this.router.paramMap
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(params => {
+                this.paramUrl = params.get("domain");
+
+                console.log(this.paramUrl);
+
+                this.getEngineByIndustry(this.paramUrl);
+
+            })
 
     }
 
 
     ngOnInit(): void {
 
+
     }
 
 
-  productsEngine(event: any) {
-     console.log(event.target.innerText.toLowerCase().split(' ').join("_"));
+    getEngineByIndustry(industry: any) {
+        console.log(industry);
 
-     this.stateChange = 1;
-     console.log(this.stateChange);
-     for(let img of this.images) {
-       if(img.name == event.target.innerText.toLowerCase().split(' ').join("_")) {
-         this.imgSelectTive = "/assets/img/auto_" + img.name + img.type;
-       }
-     }
+        this.industryService.getIndustryByName(industry).then(
+            (data: any) => {
+                this.industry = data;
+                this.components = this.industry?.engines[0].components;
+                this.selected = this.industry?.engines[0].name;
+                console.log(this.selected);
 
-  }
+                console.log(this.components);
+                console.log(this.industry);
+            }
+        )
 
-  // @HostListener('document:scroll', ['$event'])
-  // pageScroll(e: any) {
-  //   if (window.scrollY > 700) {
-  //     this.feature.nativeElement.style.display = 'block';
-  //     this.fieldItems.nativeElement.style.display = 'block';
-  //   } if (window.scrollY < 700) {
-  //     this.feature.nativeElement.style.display = 'none';
-  //     this.fieldItems.nativeElement.style.display = 'none';
-  //   }
-  //   if (window.scrollY > 1100) {
-  //     this.fieldItems.nativeElement.style.display = 'block';
-  //   } if (window.scrollY < 1100) {
-  //     this.fieldItems.nativeElement.style.display = 'none';
-  //   }
-  // }
+    }
+
+
+
+    viewToolByEngine(engine: any) {
+
+        console.log(engine.name);
+
+        this.selected = engine.name;
+
+        console.log(this.selected);
+        this.components = engine.components;
+    }
+
+
 
 
 

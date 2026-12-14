@@ -1,66 +1,104 @@
 
+.contact-intro { text-align: center; margin-bottom: 48px; }
+.contact-intro h1 {
+    margin: 0 0 12px;
+    font-family: "Exo 2", sans-serif;
+    font-weight: 800;
+    font-size: 40px;
+    color: var(--osg-navy);
+}
+.contact-intro p { margin: 0 auto; max-width: 620px; font-size: 17px; color: var(--muted); }
+
+
+.contactForm {
+    margin-bottom: 2rem;
+}
+
+
 .contactInformation {
-  margin-bottom: 5rem;
+    margin-bottom: 5rem;
 }
 
 .containerSubmit {
-  margin-top: 2rem;
+    margin-top: 2rem;
 }
 
 .section-title {
-  text-align: center;
-  padding-bottom: 40px;
-  margin-top: 2rem;
+    text-align: center;
+    padding-bottom: 1rem;
+    margin-top: 2rem;
 }
 
 .info-item {
-  margin-top: 2rem;
+    margin-top: 2rem;
 }
 
 .info-item img {
-  width: 2rem;
-  height: 2rem;
+    width: 2rem;
+    height: 2rem;
 
 }
 
 
 .info-item .item {
-  font-size: 14px;
-  margin-left: 1rem;
+    font-size: 14px;
+    margin-left: 1rem;
 }
 
 
 .email-form {
-  height: 100%;
-  padding: 30px;
-  box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.1);
+    height: 100%;
+    padding: 30px;
+    box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.1);
 }
 
 .contactInfo {
-  height: 100%;
-  padding: 30px;
-  box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.1);
+    height: 100%;
+    padding: 30px;
+    box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.1);
 }
 
 
 .email-form input[type=text],
 .email-form input[type=email],
 .email-form textarea {
-  font-size: 14px;
-  padding: 10px 15px;
-  box-shadow: none;
-  border-radius: 0;
+    font-size: 14px;
+    padding: 10px 15px;
+    box-shadow: none;
+    border-radius: 0;
 }
 
 
 .email-form button[type=submit] {
-  border: 0;
-  padding: 10px 30px;
-  transition: 0.4s;
-  border-radius: 50px;
-  background-color: #0baccc;
+    border: 0;
+    padding: 10px 30px;
+    transition: 0.4s;
+    border-radius: 50px;
+    background-color: #0baccc;
 }
 
 .labelName {
-  position: relative;
+    position: relative;
 }
+
+
+re-captcha.is-invalid > div {
+    border: 1px solid #dc3545 !important;
+    border-radius: 0.2rem;
+}
+
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #00509E;
+    box-shadow: 0 0 0 4px rgba(0, 80, 158, .15);
+}
+
+.form-control.is-invalid,
+.form-select.is-invalid {
+    border-color: #B02A25;
+    background-image: none;
+    padding-right: 14px;
+}
+
+.invalid-feedback  { font-size: 13px; color: #B02A25; }

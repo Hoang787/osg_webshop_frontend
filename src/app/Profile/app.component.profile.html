@@ -189,12 +189,6 @@
             </div>
 
 
-
-            <div class="flex align-items-center gap-2 option">
-
-                <button class="tab">🔒 Wish List</button>
-            </div>
-
         </div>
 
 
@@ -282,7 +276,6 @@
                                 Date
                                 <p-sortIcon field="date"/>
                             </th>
-                            <th>Status</th>
                             <th pSortableColumn="hvat_amount">
                                 Total VAT excl
                                 <p-sortIcon field="hvat_amount"/>
@@ -300,7 +293,6 @@
                             <td><a class="order-link" (click)="getOrderInfo(order)">{{order.order_number}}</a></td>
                             <td>{{order.customer_ref}}</td>
                             <td>{{order.date | date: 'dd/MM/yyyy'}}</td>
-                            <td>{{order.status}}</td>
                             <td>{{order.hvat_amount}}</td>
                             <td>{{order.total_amount}}</td>
                             <td class="pdfFile"><img (click)="downloadPDF(order, 'order')" src="assets/img/pdf.png" alt=""></td>
@@ -356,7 +348,6 @@
                                 Date
                                 <p-sortIcon field="date"/>
                             </th>
-                            <th>Status</th>
                             <th>Package</th>
                             <th>PDF</th>
                         </tr>
@@ -369,8 +360,7 @@
                             <td><a class="order-link" (click)="getOrderInfo(deliv.orders[0])">{{deliv.orders[0].order_number}}</a></td>
                             <td><a class="order-link" (click)="getInvoiceInfo(deliv.invoices[0])">{{deliv.invoices[0]?.invoice_number}}</a></td>
                             <td>{{deliv.date | date: 'dd/MM/yyyy'}}</td>
-                            <td>{{deliv.status}}</td>
-                            <td><a class="order-link" href="{{deliv.packages[0]?.url}}">{{deliv.packages[0]?.info}}</a></td>
+                            <td><a class="order-link" target="_blank" href="{{deliv.packages[0]?.url}}">{{deliv.packages[0]?.info}}</a></td>
                             <td class="pdfFile"><img src="assets/img/pdf.png" alt="" (click)="downloadPDF(deliv, 'shipment')"></td>
                         </tr>
                     </ng-template>
@@ -488,7 +478,6 @@
                                 Total VAT incl
                                 <p-sortIcon field="total_amount"/>
                             </th>
-                            <th>Status</th>
                             <th>PDF</th>
                         </tr>
                     </ng-template>
@@ -499,7 +488,6 @@
                             <td>{{inv.date | date: 'dd/MM/yyyy'}}</td>
                             <td>{{inv.total_base_amount}}</td>
                             <td>{{inv.total_amount}}</td>
-                            <td>{{inv.status}}</td>
                             <td class="pdfFile"><img src="assets/img/pdf.png" alt="" (click)="downloadPDF(inv, 'invoice')"></td>
                         </tr>
                     </ng-template>
@@ -632,7 +620,6 @@
                                 Date
                                 <p-sortIcon field="date"/>
                             </th>
-                            <th>Status</th>
                             <th pSortableColumn="hvat_amount">
                                 Total VAT excl
                                 <p-sortIcon field="hvat_amount"/>
@@ -650,7 +637,6 @@
                             <td><a class="order-link" href="/profile">{{offer.order_number}}</a></td>
                             <td>{{offer.order_id}}</td>
                             <td>{{offer.date | date: 'dd/MM/yyyy'}}</td>
-                            <td>{{offer.status}}</td>
                             <td>{{offer.hvat_amount}}</td>
                             <td>{{offer.total_amount}}</td>
                             <td class="pdfFile"><img src="assets/img/pdf.png" alt="" (click)="downloadPDF(offer, 'offer')"></td>
@@ -798,7 +784,7 @@
                             <td>{{addr.address.city}}</td>
                             <td>{{addr.address.zipCode}}</td>
                             <td>{{addr.address.country}}</td>
-                            <td class="linkAddress"><button (click)="modifyAddress(addr)">Edit</button>/<button (click)="confirmDelete(addr)">Delete</button></td>
+                            <td class="linkAddress"><button *ngIf="addr?.ref !== addressCust?.invoicing_addresses[0]?.ref" (click)="modifyAddress(addr)">Edit</button><span *ngIf="addr?.ref !== addressCust?.invoicing_addresses[0]?.ref">/</span><button *ngIf="addr?.ref !== addressCust?.invoicing_addresses[0]?.ref" (click)="confirmDelete(addr)">Delete</button></td>
                         </tr>
 
                     </ng-template>
@@ -812,65 +798,7 @@
         </div>
 
 
-        <div *ngIf="value == 8">
 
-            <div class="orders-card">
-                <div class="orders-header">
-                    <p class="orders-title">Notifications</p>
-                    <input class="search-input" type="text" placeholder="Search order">
-                </div>
-
-                <table>
-                    <thead>
-                    <tr>
-                        <th>ORDER</th>
-                        <th>DATE</th>
-                        <th>STATUS</th>
-                        <th>SPENT</th>
-                        <th>ACTIONS</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr>
-                        <td><a class="order-link" href="#">#9957</a></td>
-                        <td>Nov 29, 2022</td>
-                        <td><span class="status-pill status-out">Out for delivery</span></td>
-                        <td>$59.28</td>
-                        <td><span class="actions-dots">⋮</span></td>
-                    </tr>
-                    <tr>
-                        <td><a class="order-link" href="#">#9941</a></td>
-                        <td>Jun 20, 2022</td>
-                        <td><span class="status-pill status-pickup">Ready to Pickup</span></td>
-                        <td>$333.83</td>
-                        <td><span class="actions-dots">⋮</span></td>
-                    </tr>
-                    <tr>
-                        <td><a class="order-link" href="#">#9885</a></td>
-                        <td>Sep 11, 2022</td>
-                        <td><span class="status-pill status-delivered">Delivered</span></td>
-                        <td>$62.71</td>
-                        <td><span class="actions-dots">⋮</span></td>
-                    </tr>
-                    <tr>
-                        <td><a class="order-link" href="#">#9879</a></td>
-                        <td>Dec 23, 2022</td>
-                        <td><span class="status-pill status-dispatched">Dispatched</span></td>
-                        <td>$100.18</td>
-                        <td><span class="actions-dots">⋮</span></td>
-                    </tr>
-                    <tr>
-                        <td><a class="order-link" href="#">#9877</a></td>
-                        <td>Nov 1, 2022</td>
-                        <td><span class="status-pill status-delivered">Delivered</span></td>
-                        <td>$67.26</td>
-                        <td><span class="actions-dots">⋮</span></td>
-                    </tr>
-                    </tbody>
-                </table>
-            </div>
-
-        </div>
 
 
         <p-dialog header="Add/Modify Address"  [maximizable]="true" [modal]="true" [(visible)]="visible" [style]="{ width: '50rem' }">

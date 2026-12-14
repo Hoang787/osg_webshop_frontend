@@ -1,6 +1,15 @@
-import {Component, ElementRef, HostListener, OnInit, ViewChild} from '@angular/core';
+import {
+    Component,
+    computed,
+    DestroyRef,
+    ElementRef,
+    HostListener,
+    OnInit,
+    Renderer2,
+    signal,
+    ViewChild
+} from '@angular/core';
 import {CommonModule} from '@angular/common';
-import {Panel} from 'primeng/panel';
 import {HttpClient} from '@angular/common/http';
 import {PaginatorModule, PaginatorState} from 'primeng/paginator';
 import {NgxDocViewerModule} from 'ngx-doc-viewer';
@@ -8,14 +17,16 @@ import {HeaderComponent} from '../Pages/app.component.header';
 import {FooterComponent} from '../Pages/app.component.footer';
 import {DataService} from '../Services/DataService';
 import {MenuItem} from 'primeng/api';
-import {Menu} from 'primeng/menu';
-import {Router} from '@angular/router';
+import {ActivatedRoute, Router} from '@angular/router';
 import {ScrollTop} from 'primeng/scrolltop';
-import {PanelMenu} from 'primeng/panelmenu';
+import {CatalogService} from '../Services/CatalogService';
+import {combineLatest, from, map} from "rxjs";
+import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
+
 
 
 @Component({
-  imports: [CommonModule, Panel, PaginatorModule, HeaderComponent, FooterComponent, NgxDocViewerModule, Menu, ScrollTop, PanelMenu],
+  imports: [CommonModule, PaginatorModule, HeaderComponent, FooterComponent, NgxDocViewerModule, ScrollTop],
   selector: 'app-catalogue',
   standalone: true,
   styleUrl: './app.component.catalog.css',
@@ -25,50 +36,22 @@ export class CatalogComponent implements OnInit {
 
   @ViewChild('pdfViewer') pdfViewer!: ElementRef;
   @ViewChild('panelVideo') videoViewer!: ElementRef;
+  @ViewChild('indexablesSub') subMenuIndex!: ElementRef;
+
   items: MenuItem[] | undefined;
-
-  catalogs: any[] = [
-    {
-      title: "Forets - mars 12, 2020 HY-PRO Carbide Drilling Series VOL.V",
-      imgsrc: "catalog1.jpg",
-      description: "XPF & S-XPF series represents a new evolution in forming tap technology. These forming taps generate up to 50% less torque versus other forming taps making it feasible to tap materials up to 40 HRC and sizes up to M45",
-      pdfsrc: "DentalSolutions.pdf",
-      videosrc: "IDS-Messevideo-NEU.mp4"
-    },
-    {
-      title: "Forets - mars 12, 2020 HY-PRO Carbide Drilling Series VOL.V",
-      imgsrc: "catalog1.jpg",
-      description: "XPF & S-XPF series represents a new evolution in forming tap technology. These forming taps generate up to 50% less torque versus other forming taps making it feasible to tap materials up to 40 HRC and sizes up to M45",
-      pdfsrc: "DentalSolutions.pdf",
-      videosrc: "IDS-Messevideo-NEU.mp4"
-    },
-    {
-      title: "Forets - mars 12, 2020 HY-PRO Carbide Drilling Series VOL.V",
-      imgsrc: "catalog1.jpg",
-      description: "XPF & S-XPF series represents a new evolution in forming tap technology. These forming taps generate up to 50% less torque versus other forming taps making it feasible to tap materials up to 40 HRC and sizes up to M45",
-      pdfsrc: "DentalSolutions.pdf",
-      videosrc: "IDS-Messevideo-NEU.mp4"
-    },
-    {
-      title: "Forets - mars 12, 2020 HY-PRO Carbide Drilling Series VOL.V",
-      imgsrc: "catalog1.jpg",
-      description: "XPF & S-XPF series represents a new evolution in forming tap technology. These forming taps generate up to 50% less torque versus other forming taps making it feasible to tap materials up to 40 HRC and sizes up to M45",
-      pdfsrc: "DentalSolutions.pdf",
-      videosrc: "IDS-Messevideo-NEU.mp4"
-    },
-  ]
-
+  catalogs: any;
   currentPage: number = 0;
+  first: number = 0;
   rows: number = 2;
   tableDisplay: any[] = [];
-  totalRecords: number = 4;
+  totalRecords: number = 0;
 
   sourcePDF: string = '../assets/files/DentalSolutions.pdf';
   datafile!: Uint8Array;
   blobfile!: Blob;
   showing: boolean = false;
+  selected: any;
   showVideo: boolean = false;
-
 
   menuMobile = [
     {
@@ -113,111 +96,35 @@ export class CatalogComponent implements OnInit {
     }
     ]
 
-  constructor(private httpClient: HttpClient, private dataServices: DataService, private elementRef: ElementRef, private router: Router) {
+    param: any;
+  search = signal('');
+  selectedCategory = signal<string | null>('main');
+  page = signal(1);
+  pageSize: number = 5;
+
+
+  constructor(private renderer: Renderer2, private destroyRef: DestroyRef, private dataServices: DataService, private elementRef: ElementRef, private router: Router, private activateroute: ActivatedRoute, private catalogService: CatalogService) {
+
+      combineLatest([
+
+          this.activateroute.paramMap.pipe(map(p => p.get('category') ?? 'main catalog'))
+      ])
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe((param: any) => {
+              this.param = param[0];
+              console.log(this.param);
+
+              this.getCatalogByCateg(this.param);
+
+          });
+
   }
 
 
   ngOnInit(): void {
-    this.items = [
-      {
-        label: 'Main Catalog',
-        routerLink: './industry'
-      },
-      {
-        label: 'Brochures',
-        routerLink: './product',
-        items: [
-          {
-            label: 'Taps',
-            routerLink: './industry'
-          },
-          {
-            label: 'Mills',
-            routerLink: './product'
-          },
-          {
-            label: 'End Mills',
-            routerLink: ''
-          },
-          {
-            label: 'Drills',
-            routerLink: ''
-          },
-          {
-            label: 'Threads',
-            routerLink: ''
-          },
-          {
-            label: 'Indexables',
-            routerLink: ''
-          },
-          {
-            label: 'Reamers',
-            routerLink: ''
-          },
-          {
-            label: 'Gauges',
-            routerLink: ''
-          },
-            {
-                label: 'Cold Forming',
-                routerLink: ''
-            }
-        ]
-      },
-      {
-        label: 'Somta',
-        command: () => {
-          this.router.navigate(['/installation']);
-        }
-      },
-      {
-        label: 'Wexo',
-        command: () => {
-          this.router.navigate(['/installation']);
-        }
-      },
-      {
-        label: 'Industrial Solutions',
-        command: () => {
-          this.router.navigate(['/installation']);
-        }
-      },
-      {
-        label: 'Videos',
-        command: () => {
-          this.router.navigate(['/installation']);
-        }
-      },
-      {
-        label: 'OSG SHAPE IT',
-        command: () => {
-          this.router.navigate(['/installation']);
-        }
-      },
-      {
-        separator: true
-      },
-      {
-        label: 'Certificates',
-        command: () => {
-          this.router.navigate(['/installation']);
-        }
-      },
-      {
-        label: 'NC Code Generator Software',
-        command: () => {
-          this.router.navigate(['/installation']);
-        }
-      }
-    ]
+
   }
 
-  toggleMenuItem(item: any) {
-    if (item.children) {
-      item.isOpen = !item.isOpen;
-    }
-  }
 
 
   async getPDFBlob(): Promise<File> {
@@ -227,12 +134,22 @@ export class CatalogComponent implements OnInit {
   }
 
 
+
+  openVideo(event: any) {
+    console.log(event);
+    this.showVideo = true;
+  }
+
+  closeVideo() {
+    this.showVideo = false;
+  }
+
+
   async viewPdf(event: any) {
 
-      console.log(event);
+    console.log(event);
     const file =  this.getPDFBlob();
 
-    // const files: File = event.target.files[0];
     console.log(file);
 
     if(file) {
@@ -244,49 +161,94 @@ export class CatalogComponent implements OnInit {
   }
 
   closePDF() {
-      this.showing = false;
+    this.showing = false;
   }
 
-  openVideo(event: any) {
-    console.log(event);
-      this.showVideo = true;
-  }
 
-  closeVideo() {
-      this.showVideo = false;
-  }
+    downloadPdf(event: any) {
 
-  downloadPdf(event: any) {
+        console.log(event);
+        this.dataServices.downloadFile(event).subscribe((blob) => {
+            const a = document.createElement('a');
+            const objectUrl = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
+            a.href = objectUrl;
+            a.download = event.name.replace(/\s*vol\.?\s*\d+/gi, '').replace(/[\\/:*?"<>|]/g, '').trim();
+            a.click();
+            URL.revokeObjectURL(objectUrl);
+        });
+    }
 
-      console.log(event);
-      this.dataServices.downloadFile(event).subscribe((blob) => {
-        const a = document.createElement('a');
-        const objectUrl = URL.createObjectURL(blob);
-        a.href = objectUrl;
-        a.download = event.name;
-        a.click();
-        URL.revokeObjectURL(objectUrl);
-      });
-  }
 
   onPageChange(event: PaginatorState) {
     console.log(event.page);
+    this.first = event.first ?? 0;
     this.currentPage = event.page ?? 0;
-    this.rows = event.rows ?? 2;
+    this.rows = event.rows ?? 5;
     this.getData(this.currentPage, this.rows);
   }
+
 
   getData(currentPage: number, pageSize: number) {
     this.tableDisplay = this.catalogs.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
   }
 
+
   @HostListener('document:click', ['$event']) onDocumentClick(event: Event) {
      if(this.videoViewer && !this.videoViewer.nativeElement.contains(event.target)) {
-        this.showVideo = false;
+
      }
      if(this.pdfViewer && !this.pdfViewer.nativeElement.contains(event.target)) {
         this.showing = false;
      }
   }
+
+
+  getCatalogByCateg(category: string) {
+
+    this.selected = category.toLowerCase();
+    this.totalRecords = 0;
+    this.currentPage = 0;
+    this.first = 0;
+
+
+    this.catalogService.getCatalogByCateg(category).subscribe((data) => {
+         this.catalogs = data;
+         this.totalRecords = this.catalogs.length;
+
+         this.getData(0,5);
+         console.log(this.catalogs);
+         console.log(this.selected);
+     })
+  }
+
+
+    getCategory(category: string) {
+        this.router.navigate(['/catalogs', category]);
+    }
+
+
+
+  onSearch(event: any) {
+    this.search.set(event.target.value);
+
+    this.tableDisplay = [];
+
+    if(this.search().length > 0) {
+      this.catalogService.searchCatalogByName(this.search()).subscribe((data) => {
+
+        this.tableDisplay = data;
+        this.selected = null;
+        this.totalRecords = this.tableDisplay.length;
+      })
+    } else {
+      this.getCatalogByCateg("Main Catalog");
+    }
+  }
+
+
+    toURL = (s: string) => {
+        return s.toLowerCase().replace(/&/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    }
+
 
 }

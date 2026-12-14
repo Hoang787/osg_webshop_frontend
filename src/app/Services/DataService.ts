@@ -48,7 +48,7 @@ export class DataService {
 
       console.log(fileInfo);
       console.log(fileInfo.path);
-      let fileToDownload = "assets/" + fileInfo.path;
+      let fileToDownload = fileInfo.path;
 
       return this.http.get(fileToDownload, { responseType: 'blob' });
   }
