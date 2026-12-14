@@ -46,3 +46,8 @@ Thumbs.db
 /.idea
 *.mp4
 dist/
+
+
+# Library files
+node_modules/
+src/assets/img/
