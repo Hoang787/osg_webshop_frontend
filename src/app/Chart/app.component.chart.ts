@@ -1,6 +1,6 @@
-import {Component, effect, inject, OnInit} from '@angular/core';
+import {Component, effect, inject, OnInit, signal} from '@angular/core';
 import {PaginatorModule} from 'primeng/paginator';
-import {CommonModule, DecimalPipe} from '@angular/common';
+import {CommonModule, DatePipe, DecimalPipe} from '@angular/common';
 import {MatButtonModule} from '@angular/material/button';
 import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatSelectModule} from '@angular/material/select';
@@ -23,25 +23,34 @@ import {UserService} from '../Services/UserService';
 import {Dialog} from 'primeng/dialog';
 import {Button} from 'primeng/button';
 import {DatePickerModule} from 'primeng/datepicker';
-import {filter, switchMap, take, tap} from 'rxjs';
+import {catchError, EMPTY, filter, firstValueFrom, Observable, switchMap, take, tap} from 'rxjs';
 import {Toast} from 'primeng/toast';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import {ProductService} from "../Services/ProductService";
+import * as XLSX from 'xlsx';
+import {ImportLineRequest, ImportLineResult, ParsedFile, ParsedLine} from "../Class/ImportLineResult";
+import {ProgressSpinner} from "primeng/progressspinner";
+
+
+
 
 
 
 @Component({
-    imports: [PaginatorModule, CommonModule, MatButtonModule, MatFormFieldModule, MatSelectModule, ReactiveFormsModule, FormsModule, InputTextModule, DataViewModule, SelectButtonModule, PopoverModule, ToggleButtonModule, FooterComponent, HeaderComponent, CalendarModule, FloatLabelModule, DropdownModule, TableModule, Dialog, Button, DatePickerModule, Toast, ConfirmDialogModule],
+    imports: [PaginatorModule, CommonModule, MatButtonModule, MatFormFieldModule, MatSelectModule, ReactiveFormsModule, FormsModule, InputTextModule, DataViewModule, SelectButtonModule, PopoverModule, ToggleButtonModule, FooterComponent, HeaderComponent, CalendarModule, FloatLabelModule, DropdownModule, TableModule, Dialog, Button, DatePickerModule, Toast, ConfirmDialogModule, ProgressSpinner],
     selector: 'app-chart',
     standalone: true,
     styleUrl: './app.component.chart.css',
     templateUrl: './app.component.chart.html',
-    providers: [ConfirmationService, MessageService]
+    providers: [ConfirmationService, MessageService, DatePipe]
 })
 export class ChartComponent implements OnInit {
 
     private cartService = inject(CartService);
+    EDP_HEADERS = ['edp', 'sku'];
+    QTY_HEADERS = ['quantity', 'qty' ];
 
-    shipmentDate: Date | undefined;
+
     minDate: Date = new Date();
     readonly productsOrder = this.cartService.items;
 
@@ -63,7 +72,7 @@ export class ChartComponent implements OnInit {
     listAddress: any;
     billingAddress: any;
     shippingAddress?: any;
-    selectedAddress?: any;
+    transporters: any;
 
     visibleInfo: boolean = false;
     position: any = "top";
@@ -71,13 +80,25 @@ export class ChartComponent implements OnInit {
 
     addressForm: FormGroup;
     countries: any;
+    currency: any;
 
-    transporters: any;
-    shipmentMethod: any;
+
+    lines?: any;
+    orderFinal?: any;
+    selectedAddress?: any;
+    shipmentMethod?: any;
+    shipmentDate: Date | undefined;
+
+
+    dragOver = signal(false);
     isDragging: boolean = false;
+    MAX_FILE_SIZE = 5 * 1024 * 1024;
+    MAX_LINES = 1000;
+    ACCEPTED_EXTENSIONS = ['csv', 'xls', 'xlsx'];
+    fileName = signal<string | null>(null);
 
 
-    constructor(private decimalPipe: DecimalPipe, private authService: SessionAuthService, private userService: UserService, private fb: FormBuilder, private messageService: MessageService, private confirmationService: ConfirmationService) {
+    constructor(private decimalPipe: DecimalPipe, private authService: SessionAuthService, private userService: UserService, private fb: FormBuilder, private messageService: MessageService, private confirmationService: ConfirmationService, private productService: ProductService, private datePipe: DatePipe) {
 
 
         this.userService.getCountryLanguage().subscribe(data => {
@@ -98,7 +119,6 @@ export class ChartComponent implements OnInit {
             country: ['', Validators.required]
         });
 
-
     }
 
 
@@ -112,65 +132,82 @@ export class ChartComponent implements OnInit {
         this.authService.getCurrentUser().pipe(
             filter(user => !!user),
             take(1),
-        ).subscribe(user => {
-            this.user = user;
+            tap(user => this.user = user),
+            switchMap(user => this.getProfile(user)),
+            catchError(err => {
+                console.error('Could not load user/profile', err);
+                return EMPTY;
+            })
+        ).subscribe(() => {
+
             console.log(this.user);
 
-            this.getProfile(user);
             this.getCustomerAddress();
             this.getTransporters();
         });
-
-
     }
 
 
-    getProfile(user: any) {
-
-        if(user) {
-            this.userService.getProfile(user).subscribe(data => {
+    getProfile(user: any): Observable<any> {
+        return this.userService.getProfile(user).pipe(
+            tap((data: any) => {
                 this.profile = data;
 
                 console.log(this.profile);
-                this.address = this.profile.address;
+                this.address = data.address;
             })
-        } else {
-            return;
-        }
+        );
     }
 
 
-    decrease(product: CartItem) {
 
-        if (product.quantity > 1) {
-
-            product.quantity -= 1;
-            this.cartService.updateQuantity(product.edp, product.quantity);
-        }
-
-        this.calculateTotal();
+    increase(product: CartItem): void {
+        this.setQuantity(product, product.quantity + 1);
     }
 
-    increase(product: any) {
-
-        product.quantity += 1;
-        const finalQty = this.cartService.updateQuantity(product.edp, product.quantity);
-
-        this.calculateTotal();
+    decrease(product: CartItem): void {
+        this.setQuantity(product, product.quantity - 1);
     }
 
-
-    onQuantityChange(prod: CartItem, event: Event) {
+    onQuantityChange(product: CartItem, event: Event): void {
         const input = event.target as HTMLInputElement;
+        this.setQuantity(product, input.valueAsNumber, input);
+    }
 
-        if(input.value && input.valueAsNumber < 1) {
-            input.value = String(1);
+    private setQuantity(product: CartItem, qty: number, input?: HTMLInputElement): void {
+
+        if (!qty || qty < 1) qty = 1;
+        product.quantity = qty;
+        if (input) input.value = String(qty);
+
+        let productInfo: any  = {
+            item_id:  product.compiere_product_id,
+            cust_id:  this.user.cust_id,
+            qty: product.quantity,
+            currency: "EUR",
+            sessionId: this.user.session_id
         }
 
-        const finalQty = this.cartService.updateQuantity(prod.edp, input.valueAsNumber);
-        input.value = String(finalQty);
+        console.log(productInfo);
 
-        this.calculateTotal();
+        this.productService.checkProductPrice(productInfo).subscribe({
+            next: (data: any) => {
+
+                const newPrice = Number(data?.[0]?.std_unit_pricescg);
+
+                if (!isNaN(newPrice)) {
+                    this.cartService.updatePrice(product.sku, product.quantity, newPrice);
+                } else {
+                    this.cartService.updatePrice(product.sku, product.quantity, Number(product.net_price));
+                }
+
+                this.calculateTotal();
+            },
+            error: (err) => {
+                console.error('Price check failed', err);
+                this.calculateTotal();
+            },
+        });
     }
 
 
@@ -356,23 +393,101 @@ export class ChartComponent implements OnInit {
                 },
 
                 accept: () => {
-                    this.messageService.add({ severity: 'info', summary: 'Confirmed', detail: 'Record is enregistered' });
+
+                    let products = this.productsOrder().map((item, index) => ({
+                        line: (index + 1) * 10,
+                        sku: item.sku,
+                        item_id: item.compiere_product_id,
+                        qty: item.quantity,
+                    }));
+
+                    let productsChecker = this.productsOrder().map((item) => ({
+                        item_id: item.compiere_product_id,
+                        price: item.net_price,
+                        qty: item.quantity
+                    }));
+
+                    console.log(this.shippingAddress);
+                    console.log(this.datePipe.transform(this.shipmentDate, "yyyy-MM-dd"),);
+                    console.log(this.shipmentMethod);
+
+
+                    console.log(this.productsOrder());
+
+
+                    this.lines = this.productsOrder().map((prod, index) => ({
+                        line: (index + 1) * 10,
+                        item_id: prod.compiere_product_id,
+                        qty: prod.quantity
+                    }));
+
+
+                    this.orderFinal = {
+                        "cust_id": this.user?.cust_id,
+                        "date": this.datePipe.transform(Date.now(), "yyyy-MM-dd"),
+                        "customer_ref": this.referenceOrder,
+                        "comments": this.commentOrder,
+                        "requested_date": this.datePipe.transform(this.shipmentDate, "yyyy-MM-dd"),
+                        "customer": {
+                            "shipping_address": this.shippingAddress.ref,
+                            "invoicing_address": ""
+                        },
+                        "freight_carrier": {
+                            "shipper_id": this.shipmentMethod.shipper_id
+                        },
+                        lines: this.lines,
+                        "order_id": ""
+                    };
+
+                    console.log(this.orderFinal);
+
+
+                    this.productService.checkAllProductsPrice(productsChecker, this.user).pipe(
+                        switchMap((data: any) => {
+                            if (!data.success) {
+
+                                console.warn('Price check failed', data);
+                                return EMPTY;
+                            }
+                            return this.cartService.createOrder(this.orderFinal, this.user);
+                        }),
+                        take(1)
+                    ).subscribe({
+                        next: (result) => {
+                            console.log('Order created', result);
+                            this.messageService.add({
+                                severity: 'info',
+                                summary: 'Confirmed',
+                                detail: 'Your order is enregistered'
+                            });
+                            this.cartService.clear();
+                            this.shipmentMethod = null;
+                            this.subTotal = 0;
+                            this.total = 0;
+                        },
+                        error: (err) => {
+                            console.error('Order flow failed', err);
+                        }
+                    });
+
                 },
                 reject: () => {
-                    this.messageService.add({ severity: 'error', summary: 'Rejected', detail: 'You have rejected' });
+                    this.messageService.add({severity: 'error', summary: 'Rejected', detail: 'You have rejected'});
                 }
             });
-
         }
+
     }
 
 
     getTransporters() {
 
+        console.log(this.profile?.address.country_id)
+
         let userInfo: any = {
             cust_id: this.user?.cust_id,
             session_id: this.user?.session_id,
-            country_id: this.profile?.country_id,
+            country_id: this.profile?.address.country_id
         }
 
         this.cartService.getTransportersByCountry(userInfo).subscribe(data => {
@@ -394,25 +509,257 @@ export class ChartComponent implements OnInit {
     }
 
 
-    onDragOver(event: DragEvent) {
-        event.preventDefault();      // required, otherwise drop won't fire
-        this.isDragging = true;
-    }
 
-    onDrop(event: DragEvent) {
+    onDragOver(event: DragEvent): void {
         event.preventDefault();
-        this.isDragging = false;
-        const file = event.dataTransfer?.files[0];
-        if (file) this.handleFile(file);
+        event.stopPropagation();
+        console.log("drag event");
+        this.dragOver.set(true);
     }
 
-    handleFile(file: File) {
-        const ext = file.name.split('.').pop()?.toLowerCase();
-        if (!['csv', 'xls', 'xlsx'].includes(ext!)) {
+    onDragLeave(event: DragEvent): void {
+        event.preventDefault();
+        const box = event.currentTarget as HTMLElement;
+        if (!box.contains(event.relatedTarget as Node)) {
+            this.dragOver.set(false);
+        }
+    }
 
+    onDrop(event: DragEvent): void {
+        event.preventDefault();
+        event.stopPropagation();
+        this.dragOver.set(false);
+        console.log("drop event");
+        const file = event.dataTransfer?.files?.[0];
+        if (file) this.processFile(file);
+    }
+
+    async onFileSelected(event: Event) {
+        const input = event.target as HTMLInputElement;
+        const file = input.files?.[0];
+        if (!file) return;
+
+        try {
+            await this.processFile(file);
+        } catch (error) {
+            console.error(error);
+        } finally {
+            input.value = '';
+        }
+    }
+
+
+    async processFile(file: File): Promise<void> {
+
+        this.reset();
+        let resolved: any;
+
+        const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
+        if (!this.ACCEPTED_EXTENSIONS.includes(extension)) {
+
+            this.messageService.add({ severity: 'info', summary: 'Confirmed', detail: 'Only CSV, XLS and XLSX files are accepted.' });
+            return;
+        }
+        if (file.size > this.MAX_FILE_SIZE) {
+
+            this.messageService.add({ severity: 'info', summary: 'Confirmed', detail: 'The file is too large (maximum 5 MB).' });
             return;
         }
 
+        this.fileName.set(file.name);
+        console.log(this.fileName());
+        this.loading = true;
+
+        try {
+            const parsed = await this.parseFile(file);
+            if (!parsed.lines.length && !parsed.invalid.length) {
+
+                this.messageService.add({ severity: 'error', summary: 'Rejected', detail: 'No product lines were found in the file.' });
+                return;
+            }
+
+            console.log(parsed);
+
+            if(parsed.lines.length > 0) {
+                this.cartService.resolveImportFile(parsed.lines, this.user).subscribe({
+                    next: (data: any[]) => {
+                        resolved = data;
+                        console.log(resolved);
+
+                        const productsToOrder: any[] = parsed.lines.map(line => {
+                            const productPrice = data.find(d => String(d.product_id) === String(line.sku));
+
+                            return {
+                                sku: line.sku,
+                                compiere_product_id: productPrice.product_id,
+                                name: productPrice?.name ?? '',
+                                quantity: line.quantity ?? '',
+                                stock: productPrice?.stock ?? 0,
+                                price: productPrice
+                            } as any;
+                        });
+
+                        console.log(productsToOrder);
+                        for(let prod of productsToOrder) {
+                            this.cartService.add(prod, prod.quantity, prod.price);
+                        }
+
+                        this.calculateTotal();
+                        this.loading = false;
+                        this.fileName.set(null);
+
+                    },
+                        error: () => {
+                        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Could not resolve the imported products.' });
+                    }
+                });
+
+            }
+
+
+        /*  const rowsByEdp = new Map(parsed.lines.map(l => [l.edp.toUpperCase(), l.rows]));
+            const withRows = resolved.map(r => ({ ...r, rows: rowsByEdp.get(r.edp.toUpperCase()) ?? [] }));   */
+
+
+
+        } catch (err: any) {
+
+            this.messageService.add({ severity: 'error', summary: 'Rejected', detail: 'The file could not be imported.' });
+            this.fileName.set(null);
+        } finally {
+            this.loading = false;
+        }
+    }
+
+
+    async parseFile(file: File): Promise<ParsedFile> {
+        const buffer = await file.arrayBuffer();
+
+        const workbook = XLSX.read(buffer, { type: 'array', raw: false });
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+
+        if (!sheet) {
+            throw new Error('The file contains no sheet.');
+        }
+
+        const rows: any[][] = XLSX.utils.sheet_to_json(sheet, { header: 1, blankrows: false, defval: '', raw: false });
+
+        if (!rows.length) {
+            throw new Error('The file is empty.');
+        }
+
+
+        console.log("detect columns");
+
+        const { edpCol, qtyCol, startRow } = this.detectColumns(rows);
+
+        const merged = new Map<string, ParsedLine>();
+        const invalid: ImportLineResult[] = [];
+
+        for (let i = startRow; i < rows.length; i++) {
+            const row = rows[i];
+            const rowNumber = i + 1;
+            const sku = String(row[edpCol] ?? '').trim();
+            const rawQty = String(row[qtyCol] ?? '').trim();
+
+            if (!sku && !rawQty) continue;
+
+            if (!sku) {
+                invalid.push(this.invalidLine('', 0, rowNumber, 'EDP is missing'));
+                continue;
+            }
+
+            const quantity = Number(rawQty.replace(',', '.'));
+            if (!rawQty || !Number.isInteger(quantity) || quantity <= 0) {
+                invalid.push(this.invalidLine(sku, 0, rowNumber, 'Invalid quantity "${rawQty}"'));
+                continue;
+            }
+
+            const key = sku.toUpperCase();
+            const existing = merged.get(key);
+            if (existing) {
+                existing.quantity += quantity;
+                existing.rows.push(rowNumber);
+            } else {
+                merged.set(key, { sku, quantity, rows: [rowNumber] });
+            }
+        }
+
+        if (merged.size > this.MAX_LINES) {
+            this.messageService.add({ severity: 'error', summary: 'Rejected', detail: 'The maximum is ' + this.MAX_LINES + ' per file.' });
+        }
+
+        return { lines: [...merged.values()], invalid };
+    }
+
+
+    private invalidLine(sku: string, quantity: number, rowNumber: number, message: string): ImportLineResult {
+        return {
+            sku,
+            product: null,
+            price: null,
+            discount: null,
+            netPrice: null,
+            quantity,
+            stock: null,
+            total: null,
+            status: 'INVALID',
+            message,
+            rows: [rowNumber]
+        };
+    }
+
+
+    private detectColumns(rows: any[][]): { edpCol: number; qtyCol: number; startRow: number } {
+
+        for (let r = 0; r < Math.min(rows.length, 10); r++) {
+            const headers = rows[r].map(c => this.normalize(c));
+            const edpCol = headers.findIndex(h => this.EDP_HEADERS.includes(h));
+            if (edpCol >= 0) {
+                const qtyCol = headers.findIndex(h => this.QTY_HEADERS.includes(h));
+                if (qtyCol < 0) {
+                    throw new Error('Column "Quantity" was not found in the file.');
+                }
+                return { edpCol, qtyCol, startRow: r + 1 };
+            }
+        }
+
+        const first = rows[0];
+        if (first.length >= 2 && String(first[0]).trim() && /^\d+$/.test(String(first[1]).trim())) {
+            return { edpCol: 0, qtyCol: 1, startRow: 0 };
+        }
+
+        this.messageService.add({ severity: 'error', summary: 'Rejected', detail: 'Columns "EDP" and "Quantity" were not found. Download the template to see the expected format.' });
+        throw new Error('Columns "EDP" and "Quantity" were not found. Download the template to see the expected format.');
+    }
+
+
+    private normalize(value: unknown): string {
+        return String(value ?? '')
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .replace(/[^a-z0-9]/g, '');
+    }
+
+
+    downloadTemplate(): void {
+        const sheet = XLSX.utils.aoa_to_sheet([
+            ['EDP', 'Quantity' ],
+            ['1009270' ,2],
+            ['1009275' ,5],
+        ]);
+        sheet['!cols'] = [{ wch: 16 }, { wch: 10 }];
+
+        ['A2', 'A3'].forEach(ref => { if (sheet[ref]) sheet[ref].t = 's'; });
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, sheet, 'Order');
+        XLSX.writeFile(workbook, 'order-import-template.xlsx');
+    }
+
+
+    reset(): void {
+        this.cartService.clear();
+        this.fileName.set(null);
     }
 
 

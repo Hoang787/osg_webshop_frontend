@@ -135,5 +135,32 @@ export class ProductService {
     }
 
 
+    checkProductPrice(productInfo: any) {
+
+        let httpHeaders: HttpHeaders = new HttpHeaders();
+        httpHeaders = httpHeaders.set("Content-Type", "application/json");
+
+        let httpBody = JSON.stringify(productInfo);
+
+        return this.http.post(this.apiUrl + "/product/price", httpBody, {headers: httpHeaders});
+    }
+
+
+    checkAllProductsPrice(products: any, user: any)   {
+
+        const httpHeaders = new HttpHeaders({
+            'Content-Type': 'application/json',
+            'organization': user.org_id,
+            'client': user.cust_id,
+            'session': user.session_id,
+            'currency': "EUR"
+        });
+
+        let httpBody = JSON.stringify(products);
+
+        return this.http.post(this.apiUrl + "/product/checker", httpBody, {headers: httpHeaders});
+    }
+
+
 
 }

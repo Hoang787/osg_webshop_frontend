@@ -10,12 +10,17 @@
 }
 
 
+.chartWrap {
+    margin-left: 10rem;
+    margin-right: 10rem;
+}
+
+
 .page-head {
     display: block;
     align-items: baseline;
     gap: 10px;
-    margin-right: 10rem;
-    margin-left: 10rem;
+
 }
 .page-head h1 { margin: 0; font-size: 26px; }
 .page-head span { color: var(--muted); }
@@ -31,8 +36,6 @@
     display: grid;
     grid-template-columns: 2.8fr 1fr;
     gap: 0.5rem;
-    margin-right: 10rem;
-    margin-left: 10rem;
     margin-top: 1rem;
     margin-bottom: 1rem;
 }
@@ -708,8 +711,6 @@ h1 span {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 40px;
-    margin-left: 10rem;
-    margin-right: 10rem;
     margin-bottom: 1rem;
 }
 
@@ -838,20 +839,19 @@ a:focus-visible {
 }
 
 .address-card_actions {
-    display: flex;
-    flex-wrap: wrap;
+    display: inline-flex;
     gap: 8px;
     padding: 14px 20px;
     border-top: 1px solid #ccc;
     background: #efefef;
     border-radius: 0 0 var(--radius) var(--radius);
+    width: 100%;
 }
 
 .btn {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    height: 36px;
     padding: 0 14px;
     border-radius: var(--radius);
     font: inherit;
@@ -1177,3 +1177,18 @@ p-table th {
     .quick-import { flex-direction: column; text-align: center; }
     .qi-formats { justify-content: center; }
 }
+
+
+.btn-template {
+    box-shadow: 0 10px 25px lightgrey;
+    border: none;
+    background: #0b5aa2;
+    color: #fff;
+    border-radius: 6px;
+    width: 15rem;
+}
+
+
+
+
+

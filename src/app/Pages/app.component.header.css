@@ -432,6 +432,12 @@ nav {
     padding-left: 5rem;
 }
 
+
+.listSearchInfo li {
+    list-style: none;
+}
+
+
 .search-mobile {
     display: none;
 }

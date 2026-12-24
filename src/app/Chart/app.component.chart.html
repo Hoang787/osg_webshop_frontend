@@ -2,9 +2,9 @@
 <app-header></app-header>
 
 
+<div class="chartWrap">
+
 <div class="page-head">
-
-
 
     <div class="quick-import"
          [class.dragging]="isDragging"
@@ -17,7 +17,10 @@
         <div class="qi-text">
             <strong>Order faster with a file</strong>
             <span>Drag & drop a CSV or XLS / XLSX with EDP and quantity, or browse to upload it.</span>
+            <button type="button" class="link-btn btn-template" (click)="downloadTemplate()">Download template</button>
         </div>
+
+        <span *ngIf="fileName()">{{fileName()}}</span>
 
         <div class="qi-actions">
             <button type="button" class="btn-import" (click)="fileInput.click()">
@@ -26,7 +29,7 @@
 
         </div>
 
-        <input #fileInput type="file" hidden accept=".csv,.xls,.xlsx"/>
+        <input #fileInput type="file" hidden accept=".csv,.xls,.xlsx" (change)="onFileSelected($event)" />
     </div>
 
     <div class="cart-header">
@@ -38,7 +41,9 @@
 
 </div>
 
-
+    <div class="progressbar flex justify-center" *ngIf="loading">
+        <p-progress-spinner strokeWidth="8" fill="transparent" animationDuration="1s" [style]="{ width: '50px', height: '50px' }" />
+    </div>
 
 <div class="cart">
 
@@ -68,24 +73,26 @@
 
                 <tr>
                     <td>
-                        {{prod.edp}}
+                        {{prod.sku}}
                     </td>
                     <td>
                         {{prod.name}}
                     </td>
                     <td>
-                        {{prod.price}}
+                        {{prod.price | currency : prod.currency}}
                     </td>
                     <td>
                         {{prod.discount}}
                     </td>
                     <td>
-                        {{prod.net_price}}
+                        {{prod.net_price | currency : prod.currency}}
                     </td>
                     <td class="c-qty">
                         <div class="qty">
                             <button type="button" aria-label="Decrease quantity" data-step="-1" (click)="decrease(prod)">−</button>
-                            <input type="number" min="1" max="250" value="{{prod.quantity}}" (change)="onQuantityChange(prod, $event)" aria-label="Quantity">
+                            <input type="number" min="1" max="250"
+                                   [value]="prod.quantity"
+                                   (change)="onQuantityChange(prod, $event)" aria-label="Quantity">
                             <button type="button" aria-label="Increase quantity" data-step="1" (click)="increase(prod)">+</button>
                         </div>
                     </td>
@@ -93,7 +100,7 @@
                         {{prod.stock}}
                     </td>
                     <td>
-                        {{prod.total}}
+                        {{ prod.net_price * prod.quantity | currency : prod.currency : 'symbol' : '1.2-2' }}
                     </td>
                     <td class="cart_close">
                         <button (click)="deleteItem(prod)"><i class="fa fa-close"></i></button>
@@ -167,6 +174,8 @@
     </div>
 
 </div>
+
+
 
 
 
@@ -424,6 +433,9 @@
     </div>
 
 </p-dialog>
+
+
+</div>
 
 
 <app-footer></app-footer>

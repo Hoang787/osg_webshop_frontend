@@ -216,7 +216,7 @@ export class ProductDetailsComponent implements OnInit {
     addToCart(product: any) {
 
         if(this.user && this.quantity > 0) {
-            console.log("you can add product in cart", product);
+            console.log("you can add product in cart", this.productPrice);
 
             this.cartService.add(product, this.quantity, this.productPrice);
             this.messageService.add({ severity: 'info', summary: 'Product added to cart' });

@@ -777,7 +777,7 @@ export class HeaderComponent implements OnInit {
 
         this.dataServices.downloadFile(mainCatalog).subscribe((blob) => {
             const a = document.createElement('a');
-            const objectUrl = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
+            const objectUrl = URL.createObjectURL(blob);
             a.href = objectUrl;
             a.download = mainCatalog.name.replace(/\s*vol\.?\s*\d+/gi, '').replace(/[\\/:*?"<>|]/g, '').trim();
             a.click();
